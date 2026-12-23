@@ -1,0 +1,36 @@
+<mxfile host="app.diagrams.net" modified="2026-11-26T00:00:00.000Z" agent="ProctorSecure-SE-Platform" version="24.7.17">
+  <diagram name="Examination Workflow Diagram" id="examination_workflow_diagram">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="w1" value="1. Faculty Creates Exam
+(MCQ / Programming / Mixed)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7f5ff;strokeColor=#1678c8;fontColor=#173b60;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="60" y="70" width="220" height="62" as="geometry"/></mxCell>
+        <mxCell id="w2" value="2. Add Questions &amp; Test Cases
++ Enroll Students" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7f5ff;strokeColor=#1678c8;fontColor=#173b60;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="350" y="70" width="230" height="62" as="geometry"/></mxCell>
+        <mxCell id="w3" value="3. Start Exam &amp; Generate
+Unique Access Link" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2f8ee;strokeColor=#139463;fontColor=#124e36;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="650" y="70" width="220" height="62" as="geometry"/></mxCell>
+        <mxCell id="w4" value="4. Student Opens Link / Dashboard
+&amp; Starts Timer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7f5ff;strokeColor=#1678c8;fontColor=#173b60;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="650" y="200" width="220" height="62" as="geometry"/></mxCell>
+        <mxCell id="w5" value="5. Answer MCQs or Write
+Python/Java in Code Editor" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7f5ff;strokeColor=#1678c8;fontColor=#173b60;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="350" y="200" width="230" height="62" as="geometry"/></mxCell>
+        <mxCell id="w6" value="6. Run Against Sample Tests
+(Sandboxed Execution)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4dd;strokeColor=#d98218;fontColor=#6e4206;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="60" y="200" width="220" height="62" as="geometry"/></mxCell>
+        <mxCell id="w7" value="7. Final Submission
+Saved in SQLite + data/" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7f5ff;strokeColor=#1678c8;fontColor=#173b60;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="60" y="340" width="220" height="62" as="geometry"/></mxCell>
+        <mxCell id="w8" value="8. Commit Source to GitHub
+(ProctorSecure-Submissions)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7f5ff;strokeColor=#1678c8;fontColor=#173b60;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="350" y="340" width="230" height="62" as="geometry"/></mxCell>
+        <mxCell id="w9" value="9. Faculty Review &amp; Results
+Published to Student" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2f8ee;strokeColor=#139463;fontColor=#124e36;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="650" y="340" width="220" height="62" as="geometry"/></mxCell>
+        <mxCell id="ew1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1678c8;" edge="1" parent="1" source="w1" target="w2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="ew2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1678c8;" edge="1" parent="1" source="w2" target="w3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="ew3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1678c8;" edge="1" parent="1" source="w3" target="w4"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="ew4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1678c8;" edge="1" parent="1" source="w4" target="w5"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="ew5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1678c8;" edge="1" parent="1" source="w5" target="w6"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="ew6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1678c8;" edge="1" parent="1" source="w6" target="w7"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="ew7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1678c8;" edge="1" parent="1" source="w7" target="w8"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="ew8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1678c8;" edge="1" parent="1" source="w8" target="w9"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

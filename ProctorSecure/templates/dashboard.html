@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block title %}Central Admin Dashboard | ProctorSecure{% endblock %}
+{% block breadcrumb %}Central Control Plane{% endblock %}
+{% block heading %}Central Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="se-container">
+
+    <section class="se-hero">
+        <div>
+            <div class="se-hero-eyebrow">ProctorSecure Enterprise Software Engineering Platform</div>
+            <h2>System Control &amp; Examination Overview</h2>
+            <p>
+                Real-time operational metrics pulled directly from SQLite, OpenCV Surveillance, GitHub Integration,
+                Docker Volume Storage, and Automated QA Testing.
+            </p>
+        </div>
+        <div class="se-hero-actions">
+            <a href="{{ url_for('examination_management') }}" class="se-btn se-btn-primary">+ Create Examination</a>
+            <a href="{{ url_for('se_hub.testing_dashboard') }}" class="se-btn se-btn-secondary">Run QA Suite</a>
+        </div>
+    </section>
+
+    <!-- 12 CENTRAL DASHBOARD CARDS -->
+    <section class="se-stats-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+        <div class="se-stat-box">
+            <div class="se-stat-label">Total Students</div>
+            <div class="se-stat-value">{{ total_students }}</div>
+            <div class="se-stat-meta">Registered student accounts</div>
+        </div>
+        <div class="se-stat-box">
+            <div class="se-stat-label">Total Faculty</div>
+            <div class="se-stat-value">{{ total_faculty }}</div>
+            <div class="se-stat-meta">Active faculty evaluators</div>
+        </div>
+        <div class="se-stat-box">
+            <div class="se-stat-label">Total Examinations</div>
+            <div class="se-stat-value">{{ total_examinations }}</div>
+            <div class="se-stat-meta">{{ scheduled_examinations }} scheduled &bull; {{ completed_examinations }} completed</div>
+        </div>
+        <div class="se-stat-box">
+            <div class="se-stat-label">Active Examinations</div>
+            <div class="se-stat-value" style="color:#1678c8;">{{ active_examinations }}</div>
+            <div class="se-stat-meta">Currently live for students</div>
+        </div>
+
+        <div class="se-stat-box">
+            <div class="se-stat-label">Total Submissions</div>
+            <div class="se-stat-value">{{ total_submissions }}</div>
+            <div class="se-stat-meta">MCQ + Programming combined</div>
+        </div>
+        <div class="se-stat-box">
+            <div class="se-stat-label">Programming Submissions</div>
+            <div class="se-stat-value">{{ programming_submissions }}</div>
+            <div class="se-stat-meta">Python &amp; Java solutions</div>
+        </div>
+        <div class="se-stat-box">
+            <div class="se-stat-label">Completed Evaluations</div>
+            <div class="se-stat-value" style="color:#0f7e52;">{{ completed_evaluations }}</div>
+            <div class="se-stat-meta">Graded &amp; verified</div>
+        </div>
+        <div class="se-stat-box">
+            <div class="se-stat-label">Pending Evaluations</div>
+            <div class="se-stat-value" style="color:#b96209;">{{ pending_evaluations }}</div>
+            <div class="se-stat-meta">Awaiting faculty review</div>
+        </div>
+
+        <div class="se-stat-box">
+            <div class="se-stat-label">GitHub Integration</div>
+            <div class="se-stat-value" style="font-size:18px; margin-top:10px;">{{ github_status }}</div>
+            <div class="se-stat-meta"><a href="{{ url_for('se_hub.github_dashboard') }}" style="color:#1678c8;">Inspect Repository &rarr;</a></div>
+        </div>
+        <div class="se-stat-box">
+            <div class="se-stat-label">Docker Status</div>
+            <div class="se-stat-value" style="font-size:18px; margin-top:10px;">{{ docker_status }}</div>
+            <div class="se-stat-meta"><a href="{{ url_for('se_hub.docker_storage') }}" style="color:#1678c8;">Container &amp; Volumes &rarr;</a></div>
+        </div>
+        <div class="se-stat-box">
+            <div class="se-stat-label">Database Status</div>
+            <div class="se-stat-value" style="font-size:18px; margin-top:10px; color:#0f7e52;">{{ db_status }}</div>
+            <div class="se-stat-meta">SQLite persistent storage</div>
+        </div>
+        <div class="se-stat-box">
+            <div class="se-stat-label">Testing Status</div>
+            <div class="se-stat-value" style="font-size:18px; margin-top:10px;">{{ testing_status }}</div>
+            <div class="se-stat-meta"><a href="{{ url_for('se_hub.testing_dashboard') }}" style="color:#1678c8;">View Test Report &rarr;</a></div>
+        </div>
+    </section>
+
+    <!-- VISUAL CHARTS & SYSTEM METRICS -->
+    <div class="se-two-col">
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">Examination Lifecycle Distribution</div>
+                    <div class="se-card-subtitle">Live breakdown of Scheduled, Active, and Completed examinations.</div>
+                </div>
+                <span class="se-badge se-badge-neutral">Alerts: {{ total_alerts }}</span>
+            </div>
+
+            {% set max_ex = total_examinations if total_examinations > 0 else 1 %}
+            <div style="display:grid; gap:16px;">
+                <div>
+                    <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:6px;">
+                        <span>Scheduled</span><span>{{ scheduled_examinations }}</span>
+                    </div>
+                    <progress value="{{ scheduled_examinations }}" max="{{ max_ex }}" style="width:100%; height:13px;"></progress>
+                </div>
+                <div>
+                    <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:6px;">
+                        <span>Active</span><span>{{ active_examinations }}</span>
+                    </div>
+                    <progress value="{{ active_examinations }}" max="{{ max_ex }}" style="width:100%; height:13px;"></progress>
+                </div>
+                <div>
+                    <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:6px;">
+                        <span>Completed</span><span>{{ completed_examinations }}</span>
+                    </div>
+                    <progress value="{{ completed_examinations }}" max="{{ max_ex }}" style="width:100%; height:13px;"></progress>
+                </div>
+            </div>
+        </section>
+
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">Quick Module Access</div>
+                    <div class="se-card-subtitle">Jump directly to operational and Software Engineering modules.</div>
+                </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <a href="{{ url_for('se_hub.programming_hub') }}" class="se-btn se-btn-secondary">Programming Exams</a>
+                <a href="{{ url_for('se_hub.submissions_dashboard') }}" class="se-btn se-btn-secondary">Review Submissions</a>
+                <a href="{{ url_for('se_hub.projects_board') }}" class="se-btn se-btn-secondary">Kanban Task Board</a>
+                <a href="{{ url_for('se_hub.system_architecture') }}" class="se-btn se-btn-secondary">System Diagrams (10)</a>
+                <a href="{{ url_for('surveillance') }}" class="se-btn se-btn-secondary">Live Surveillance</a>
+                <a href="{{ url_for('se_hub.reports_dashboard') }}" class="se-btn se-btn-secondary">Reports &amp; SE Demo</a>
+            </div>
+        </section>
+    </div>
+
+    <!-- RECENT EXAMINATIONS & ACTIVITY LOGS -->
+    <div class="se-two-col">
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">Recent Examinations</div>
+                    <div class="se-card-subtitle">Latest examinations configured in ProctorSecure.</div>
+                </div>
+                <a href="{{ url_for('examination_management') }}" class="se-btn se-btn-secondary se-btn-sm">Manage All</a>
+            </div>
+            {% if recent_examinations %}
+            <div class="se-table-wrap">
+                <table class="se-table" style="min-width:420px;">
+                    <thead><tr><th>Exam</th><th>Type</th><th>Date</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for exam in recent_examinations %}
+                        <tr>
+                            <td><strong>{{ exam.exam_name }}</strong><br><small style="color:#6c849b;">{{ exam.subject }}</small></td>
+                            <td><span class="se-badge se-badge-neutral">{{ exam.exam_type or 'MCQ' }}</span></td>
+                            <td>{{ exam.exam_date }}</td>
+                            <td>
+                                <span class="se-badge {% if exam.status == 'Active' %}se-badge-connected{% elif exam.status == 'Scheduled' %}se-badge-warn{% else %}se-badge-neutral{% endif %}">
+                                    {{ exam.status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p style="font-size:13px; color:#738ba3;">No examinations created yet.</p>
+            {% endif %}
+        </section>
+
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">Recent System Activity</div>
+                    <div class="se-card-subtitle">Audit log of logins, exams, submissions, tasks, and tests.</div>
+                </div>
+            </div>
+            {% if recent_activities %}
+            <div class="se-table-wrap">
+                <table class="se-table" style="min-width:420px;">
+                    <thead><tr><th>Actor</th><th>Module</th><th>Action</th><th>Time</th></tr></thead>
+                    <tbody>
+                        {% for act in recent_activities %}
+                        <tr>
+                            <td><strong>{{ act.actor_username }}</strong></td>
+                            <td>{{ act.module }}</td>
+                            <td>{{ act.action }}</td>
+                            <td><small>{{ act.created_at }}</small></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p style="font-size:13px; color:#738ba3;">No activity logs recorded yet.</p>
+            {% endif %}
+        </section>
+    </div>
+
+</div>
+{% endblock %}

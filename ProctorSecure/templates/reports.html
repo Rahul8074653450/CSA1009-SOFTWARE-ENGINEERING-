@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Reports &amp; SE Demonstration | ProctorSecure{% endblock %}
+{% block breadcrumb %}Reports{% endblock %}
+{% block heading %}Reports &amp; Software Engineering Demonstration{% endblock %}
+
+{% block content %}
+<div class="se-container">
+    <section class="se-hero">
+        <div>
+            <div class="se-hero-eyebrow">Module 12 — Operational Reports &amp; Capstone SE Demonstration</div>
+            <h2>Exportable Reports &amp; Software Engineering Concepts</h2>
+            <p>Download CSV and PDF reports persisted in <code>data/reports/</code> and <code>data/examination_results/</code>, or walk through all 12+ Software Engineering concepts implemented inside ProctorSecure.</p>
+        </div>
+        <div class="se-hero-actions">
+            <a href="{{ url_for('se_hub.concepts_demo') }}" class="se-btn se-btn-primary">Full SE Concepts Mode</a>
+        </div>
+    </section>
+
+    <section class="se-hub-grid">
+        <article class="se-glass-card se-tool-card">
+            <div>
+                <div class="se-tool-top"><span class="se-badge se-badge-connected">{{ counts.results }} records</span></div>
+                <div class="se-tool-body" style="margin-top:12px;">
+                    <h3>Examination Results Report</h3>
+                    <p>Unified MCQ &amp; Programming marks, percentages, and evaluation statuses.</p>
+                </div>
+            </div>
+            <div class="se-tool-actions">
+                <a href="{{ url_for('se_hub.export_report', report_type='results', fmt='csv') }}" class="se-btn se-btn-secondary se-btn-sm">Download CSV</a>
+                <a href="{{ url_for('se_hub.export_report', report_type='results', fmt='pdf') }}" class="se-btn se-btn-primary se-btn-sm">Download PDF</a>
+            </div>
+        </article>
+
+        <article class="se-glass-card se-tool-card">
+            <div>
+                <div class="se-tool-top"><span class="se-badge se-badge-connected">{{ counts.programming }} records</span></div>
+                <div class="se-tool-body" style="margin-top:12px;">
+                    <h3>Programming Submissions Report</h3>
+                    <p>Student Python/Java code test scores, marks, and GitHub commit SHA references.</p>
+                </div>
+            </div>
+            <div class="se-tool-actions">
+                <a href="{{ url_for('se_hub.export_report', report_type='programming', fmt='csv') }}" class="se-btn se-btn-secondary se-btn-sm">Download CSV</a>
+                <a href="{{ url_for('se_hub.export_report', report_type='programming', fmt='pdf') }}" class="se-btn se-btn-primary se-btn-sm">Download PDF</a>
+            </div>
+        </article>
+
+        <article class="se-glass-card se-tool-card">
+            <div>
+                <div class="se-tool-top"><span class="se-badge se-badge-warn">{{ counts.alerts }} alerts</span></div>
+                <div class="se-tool-body" style="margin-top:12px;">
+                    <h3>Surveillance Alerts Report</h3>
+                    <p>Audit log of webcam face-detection integrity alerts and invigilator review statuses.</p>
+                </div>
+            </div>
+            <div class="se-tool-actions">
+                <a href="{{ url_for('se_hub.export_report', report_type='alerts', fmt='csv') }}" class="se-btn se-btn-secondary se-btn-sm">Download CSV</a>
+                <a href="{{ url_for('se_hub.export_report', report_type='alerts', fmt='pdf') }}" class="se-btn se-btn-primary se-btn-sm">Download PDF</a>
+            </div>
+        </article>
+
+        <article class="se-glass-card se-tool-card">
+            <div>
+                <div class="se-tool-top"><span class="se-badge se-badge-neutral">{{ counts.tasks }} tasks</span></div>
+                <div class="se-tool-body" style="margin-top:12px;">
+                    <h3>Project &amp; Task Progress Report</h3>
+                    <p>Kanban sprint task status, priorities, assignees, and deadlines.</p>
+                </div>
+            </div>
+            <div class="se-tool-actions">
+                <a href="{{ url_for('se_hub.export_report', report_type='projects', fmt='csv') }}" class="se-btn se-btn-secondary se-btn-sm">Download CSV</a>
+                <a href="{{ url_for('se_hub.export_report', report_type='projects', fmt='pdf') }}" class="se-btn se-btn-primary se-btn-sm">Download PDF</a>
+            </div>
+        </article>
+
+        <article class="se-glass-card se-tool-card">
+            <div>
+                <div class="se-tool-top">
+                    <span class="se-badge {% if latest_test and latest_test.status == 'Passed' %}se-badge-connected{% else %}se-badge-neutral{% endif %}">
+                        {{ (latest_test.passed_tests ~ '/' ~ latest_test.total_tests ~ ' Passed') if latest_test else 'Not Run' }}
+                    </span>
+                </div>
+                <div class="se-tool-body" style="margin-top:12px;">
+                    <h3>Automated QA Testing Report</h3>
+                    <p>Latest unittest execution pass/fail summary, timing, and failure diagnostics.</p>
+                </div>
+            </div>
+            <div class="se-tool-actions">
+                <a href="{{ url_for('se_hub.testing_download_report', fmt='csv') }}" class="se-btn se-btn-secondary se-btn-sm">Download CSV</a>
+                <a href="{{ url_for('se_hub.testing_download_report', fmt='pdf') }}" class="se-btn se-btn-primary se-btn-sm">Download PDF</a>
+            </div>
+        </article>
+    </section>
+
+    {% for group in concepts %}
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div class="se-card-title">{{ group.unit }}</div>
+        </div>
+        <div class="se-hub-grid">
+            {% for name, desc, mod_label, endpoint in group.concepts %}
+            <article class="se-glass-card" style="padding:16px; background:rgba(247,251,255,0.9);">
+                <h4 style="color:#15426c; margin-bottom:6px;">{{ name }}</h4>
+                <p style="font-size:12px; color:#5b7894; line-height:1.55; margin-bottom:10px;">{{ desc }}</p>
+                <a href="{{ url_for(endpoint) }}" class="se-btn se-btn-secondary se-btn-sm">Open {{ mod_label }} &rarr;</a>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endfor %}
+</div>
+{% endblock %}

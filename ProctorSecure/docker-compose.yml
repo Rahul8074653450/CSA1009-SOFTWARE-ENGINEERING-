@@ -1,0 +1,20 @@
+services:
+  proctorsecure:
+    build: .
+    image: proctorsecure:latest
+    container_name: proctorsecure-app
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_HOST=0.0.0.0
+      - FLASK_PORT=5000
+      - FLASK_DEBUG=false
+      - PROCTORSECURE_DATA_DIR=/app/data
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./database:/app/database
+      - ./data:/app/data
+      - ./diagrams:/app/diagrams
+    restart: unless-stopped

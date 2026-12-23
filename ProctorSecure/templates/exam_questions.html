@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Exam Questions | ProctorSecure{% endblock %}
+{% block breadcrumb %}Examinations / Questions{% endblock %}
+{% block heading %}Questions — {{ examination["exam_name"] }}{% endblock %}
+
+{% block content %}
+<div class="se-container">
+    <section class="se-hero">
+        <div>
+            <div class="se-hero-eyebrow">{{ examination["subject"] }} &bull; {{ examination["exam_type"] or 'MCQ' }}</div>
+            <h2>Manage Examination Questions</h2>
+            <p>Add MCQ questions below, or switch to Programming Examination to add Python/Java coding questions.</p>
+        </div>
+        <div class="se-hero-actions">
+            <a href="{{ url_for('se_hub.programming_hub') }}" class="se-btn se-btn-primary">+ Add Programming Question</a>
+            <a href="{{ url_for('examination_management') }}" class="se-btn se-btn-secondary">Back to Examinations</a>
+        </div>
+    </section>
+
+    <div class="se-two-col">
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div class="se-card-title">Add Multiple Choice Question</div>
+            </div>
+            {% if message %}<div class="se-alert se-alert-success" style="margin-bottom:12px;">{{ message }}</div>{% endif %}
+            {% if error %}<div class="se-alert se-alert-error" style="margin-bottom:12px;">{{ error }}</div>{% endif %}
+
+            {% if examination["status"] == "Scheduled" %}
+            <form method="POST" class="se-form-grid">
+                <div class="se-field full">
+                    <label>Question Text</label>
+                    <textarea name="question_text" required></textarea>
+                </div>
+                <div class="se-field"><label>Option A</label><input name="option_a" required></div>
+                <div class="se-field"><label>Option B</label><input name="option_b" required></div>
+                <div class="se-field"><label>Option C</label><input name="option_c" required></div>
+                <div class="se-field"><label>Option D</label><input name="option_d" required></div>
+                <div class="se-field">
+                    <label>Correct Option</label>
+                    <select name="correct_option" required>
+                        <option value="">Choose</option>
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                        <option value="D">D</option>
+                    </select>
+                </div>
+                <div class="se-field"><label>Marks</label><input type="number" name="marks" min="1" value="1" required></div>
+                <div class="se-field full">
+                    <button class="se-btn se-btn-primary" type="submit">Add Question</button>
+                </div>
+            </form>
+            {% else %}
+            <div class="se-alert se-alert-info">This examination has started. Questions can no longer be changed.</div>
+            {% endif %}
+        </section>
+
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div class="se-card-title">Added MCQ ({{ questions|length }}) &amp; Programming ({{ prog_questions|length }})</div>
+            </div>
+            {% for q in questions %}
+            <div style="border:1px solid #d9eaf8; border-radius:12px; padding:14px; margin-bottom:10px; background:#f9fcff;">
+                <strong>{{ loop.index }}. {{ q["question_text"] }}</strong>
+                <div style="font-size:13px; color:#4f6b86; margin-top:6px;">
+                    A. {{ q["option_a"] }} &bull; B. {{ q["option_b"] }} &bull; C. {{ q["option_c"] }} &bull; D. {{ q["option_d"] }}
+                </div>
+                <small style="color:#1678c8; font-weight:700;">Marks: {{ q["marks"] }}</small>
+            </div>
+            {% else %}
+            <p style="font-size:13px; color:#738ba3;">No MCQ questions added yet.</p>
+            {% endfor %}
+
+            {% if prog_questions %}
+            <h4 style="margin:14px 0 8px; color:#173b60;">Programming Questions</h4>
+            {% for pq in prog_questions %}
+            <div style="border:1px solid #cceadb; border-radius:10px; padding:10px; margin-bottom:8px; background:#f2fbf7;">
+                <strong>{{ pq["title"] }}</strong> ({{ pq["marks"] }} marks &bull; {{ pq["supported_languages"] }})
+            </div>
+            {% endfor %}
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}

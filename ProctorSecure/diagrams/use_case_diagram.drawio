@@ -1,0 +1,37 @@
+<mxfile host="app.diagrams.net" modified="2026-11-26T00:00:00.000Z" agent="ProctorSecure-SE-Hub" version="24.7.17">
+  <diagram name="Use Case Diagram" id="use_case_diagram">
+    <mxGraphModel dx="1100" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="sys" value="ProctorSecure Examination &amp; Surveillance System" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#f8fcff;strokeColor=#75b9e8;fontStyle=1;fontSize=14;" vertex="1" parent="1"><mxGeometry x="210" y="30" width="560" height="620" as="geometry"/></mxCell>
+        <mxCell id="admin" value="Administrator" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fillColor=#d9f2ff;strokeColor=#1678c8;fontColor=#173b60;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="60" y="180" width="45" height="90" as="geometry"/></mxCell>
+        <mxCell id="student" value="Student" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fillColor=#d9f2ff;strokeColor=#1678c8;fontColor=#173b60;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="840" y="260" width="45" height="90" as="geometry"/></mxCell>
+        <mxCell id="auc_1" value="Login" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2796e9;fontColor=#173b60;" vertex="1" parent="1"><mxGeometry x="260" y="70" width="200" height="52" as="geometry"/></mxCell>
+        <mxCell id="ea_1" value="" style="endArrow=none;html=1;strokeColor=#1678c8;" edge="1" parent="1" source="admin" target="auc_1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="auc_2" value="Manage Students" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2796e9;fontColor=#173b60;" vertex="1" parent="1"><mxGeometry x="260" y="146" width="200" height="52" as="geometry"/></mxCell>
+        <mxCell id="ea_2" value="" style="endArrow=none;html=1;strokeColor=#1678c8;" edge="1" parent="1" source="admin" target="auc_2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="auc_3" value="Create Examination" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2796e9;fontColor=#173b60;" vertex="1" parent="1"><mxGeometry x="260" y="222" width="200" height="52" as="geometry"/></mxCell>
+        <mxCell id="ea_3" value="" style="endArrow=none;html=1;strokeColor=#1678c8;" edge="1" parent="1" source="admin" target="auc_3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="auc_4" value="Add Questions" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2796e9;fontColor=#173b60;" vertex="1" parent="1"><mxGeometry x="260" y="298" width="200" height="52" as="geometry"/></mxCell>
+        <mxCell id="ea_4" value="" style="endArrow=none;html=1;strokeColor=#1678c8;" edge="1" parent="1" source="admin" target="auc_4"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="auc_5" value="Start Examination" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2796e9;fontColor=#173b60;" vertex="1" parent="1"><mxGeometry x="260" y="374" width="200" height="52" as="geometry"/></mxCell>
+        <mxCell id="ea_5" value="" style="endArrow=none;html=1;strokeColor=#1678c8;" edge="1" parent="1" source="admin" target="auc_5"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="auc_6" value="Share Examination Link" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2796e9;fontColor=#173b60;" vertex="1" parent="1"><mxGeometry x="260" y="450" width="200" height="52" as="geometry"/></mxCell>
+        <mxCell id="ea_6" value="" style="endArrow=none;html=1;strokeColor=#1678c8;" edge="1" parent="1" source="admin" target="auc_6"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="auc_7" value="View Results" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2796e9;fontColor=#173b60;" vertex="1" parent="1"><mxGeometry x="260" y="526" width="200" height="52" as="geometry"/></mxCell>
+        <mxCell id="ea_7" value="" style="endArrow=none;html=1;strokeColor=#1678c8;" edge="1" parent="1" source="admin" target="auc_7"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="suc_1" value="Open Examination Link" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2796e9;fontColor=#173b60;" vertex="1" parent="1"><mxGeometry x="520" y="110" width="210" height="54" as="geometry"/></mxCell>
+        <mxCell id="es_1" value="" style="endArrow=none;html=1;strokeColor=#159b68;" edge="1" parent="1" source="student" target="suc_1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="suc_2" value="Enter Student Details" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2796e9;fontColor=#173b60;" vertex="1" parent="1"><mxGeometry x="520" y="196" width="210" height="54" as="geometry"/></mxCell>
+        <mxCell id="es_2" value="" style="endArrow=none;html=1;strokeColor=#159b68;" edge="1" parent="1" source="student" target="suc_2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="suc_3" value="Attend Examination" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2796e9;fontColor=#173b60;" vertex="1" parent="1"><mxGeometry x="520" y="282" width="210" height="54" as="geometry"/></mxCell>
+        <mxCell id="es_3" value="" style="endArrow=none;html=1;strokeColor=#159b68;" edge="1" parent="1" source="student" target="suc_3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="suc_4" value="Submit Answers" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2796e9;fontColor=#173b60;" vertex="1" parent="1"><mxGeometry x="520" y="368" width="210" height="54" as="geometry"/></mxCell>
+        <mxCell id="es_4" value="" style="endArrow=none;html=1;strokeColor=#159b68;" edge="1" parent="1" source="student" target="suc_4"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="suc_5" value="View Submission Confirmation" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2796e9;fontColor=#173b60;" vertex="1" parent="1"><mxGeometry x="520" y="454" width="210" height="54" as="geometry"/></mxCell>
+        <mxCell id="es_5" value="" style="endArrow=none;html=1;strokeColor=#159b68;" edge="1" parent="1" source="student" target="suc_5"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

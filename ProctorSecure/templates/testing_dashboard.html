@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Testing &amp; Quality Assurance | ProctorSecure{% endblock %}
+{% block breadcrumb %}Testing &amp; QA{% endblock %}
+{% block heading %}Automated Software Testing &amp; QA{% endblock %}
+
+{% block content %}
+<div class="se-container">
+    <section class="se-hero">
+        <div>
+            <div class="se-hero-eyebrow">Module 6 — Real Python unittest Suite &amp; Report Export</div>
+            <h2>Automated Testing &amp; QA Dashboard</h2>
+            <p>
+                Execute real Python <code>unittest</code> verification across all 14 ProctorSecure workflows using an
+                isolated temporary SQLite database. Never marks a test as Passed unless assertions actually pass.
+            </p>
+        </div>
+        <div class="se-hero-actions">
+            <form method="POST" action="{{ url_for('se_hub.testing_run') }}" style="margin:0;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="se-btn se-btn-primary" data-loading-text="Running Tests...">Run Automated Tests</button>
+            </form>
+            {% if latest_run %}
+            <a href="{{ url_for('se_hub.testing_download_report', fmt='csv') }}" class="se-btn se-btn-secondary">Download CSV</a>
+            <a href="{{ url_for('se_hub.testing_download_report', fmt='pdf') }}" class="se-btn se-btn-secondary">Download PDF</a>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="se-stats-grid">
+        <div class="se-stat-box">
+            <div class="se-stat-label">Total Test Cases</div>
+            <div class="se-stat-value">{{ latest_run.total_tests if latest_run else planned_cases|length }}</div>
+            <div class="se-stat-meta">14 core QA test modules</div>
+        </div>
+        <div class="se-stat-box">
+            <div class="se-stat-label">Passed</div>
+            <div class="se-stat-value" style="color:#0f7e52;">{{ latest_run.passed_tests if latest_run else 0 }}</div>
+            <div class="se-stat-meta">Verified assertions</div>
+        </div>
+        <div class="se-stat-box">
+            <div class="se-stat-label">Failed</div>
+            <div class="se-stat-value" style="color:#b42323;">{{ latest_run.failed_tests if latest_run else 0 }}</div>
+            <div class="se-stat-meta">Assertion or runtime errors</div>
+        </div>
+        <div class="se-stat-box">
+            <div class="se-stat-label">Status &amp; Execution Time</div>
+            <div class="se-stat-value" style="font-size:18px; margin-top:10px;">
+                {% if latest_run %}{{ latest_run.status }} ({{ latest_run.duration_ms }} ms){% else %}Not Run{% endif %}
+            </div>
+            <div class="se-stat-meta">{{ latest_run.run_at if latest_run else 'Click Run Automated Tests' }}</div>
+        </div>
+    </section>
+
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div>
+                <div class="se-card-title">Test Execution Report</div>
+                <div class="se-card-subtitle">Executed via <code>tests/test_proctorsecure.py</code>.</div>
+            </div>
+        </div>
+
+        {% if latest_run and latest_run.report_items %}
+        <div class="se-table-wrap">
+            <table class="se-table">
+                <thead>
+                    <tr><th>#</th><th>Test Name</th><th>Status</th><th>Time</th><th>Expected</th><th>Actual / Failure Details</th></tr>
+                </thead>
+                <tbody>
+                    {% for item in latest_run.report_items %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><strong>{{ item.name }}</strong></td>
+                        <td>
+                            <span class="se-badge {% if item.status == 'Pass' %}se-badge-connected{% else %}se-badge-error{% endif %}">
+                                {{ 'Passed' if item.status == 'Pass' else 'Failed' }}
+                            </span>
+                        </td>
+                        <td>{{ item.duration_ms|default(0) }} ms</td>
+                        <td>{{ item.expected }}</td>
+                        <td>
+                            {{ item.actual }}
+                            {% if item.failure_details %}<br><small style="color:#b42323;">{{ item.failure_details }}</small>{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="se-table-wrap">
+            <table class="se-table">
+                <thead><tr><th>#</th><th>Test Case Name</th><th>Status</th></tr></thead>
+                <tbody>
+                    {% for name in planned_cases %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><strong>{{ name }}</strong></td>
+                        <td><span class="se-badge se-badge-neutral">Not Run</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </section>
+
+    <section class="se-glass-card">
+        <div class="se-card-header"><div class="se-card-title">Execution History</div></div>
+        {% if history %}
+        <div class="se-table-wrap">
+            <table class="se-table">
+                <thead><tr><th>Timestamp</th><th>Passed / Total</th><th>Duration</th><th>Status</th></tr></thead>
+                <tbody>
+                    {% for h in history %}
+                    <tr>
+                        <td>{{ h.run_at }}</td>
+                        <td>{{ h.passed_tests }} / {{ h.total_tests }}</td>
+                        <td>{{ h.duration_ms }} ms</td>
+                        <td><span class="se-badge {% if h.status == 'Passed' %}se-badge-connected{% else %}se-badge-error{% endif %}">{{ h.status }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="font-size:13px; color:#738ba3;">No test runs recorded yet.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

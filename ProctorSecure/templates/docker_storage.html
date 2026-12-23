@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Docker &amp; Persistent Storage | ProctorSecure{% endblock %}
+{% block breadcrumb %}Docker &amp; Storage{% endblock %}
+{% block heading %}Docker &amp; Persistent Storage{% endblock %}
+
+{% block content %}
+<div class="se-container">
+
+    <section class="se-hero">
+        <div>
+            <div class="se-hero-eyebrow">Module 3 — Containerized Deployment &amp; Persistent Volumes</div>
+            <h2>Docker Engine &amp; Examination Storage Status</h2>
+            <p>
+                Live inspection of Docker container status, SQLite database persistence, volume storage directories
+                (<code>data/submissions</code>, <code>data/examination_results</code>, <code>data/reports</code>, <code>data/logs</code>),
+                application health, and recent logs.
+            </p>
+        </div>
+        <div class="se-hero-actions">
+            <a href="{{ url_for('se_hub.docker_storage') }}" class="se-btn se-btn-primary">Refresh Status</a>
+            <a href="{{ url_for('health') }}" target="_blank" class="se-btn se-btn-secondary">Check /health JSON</a>
+        </div>
+    </section>
+
+    <section class="se-stats-grid">
+        <div class="se-stat-box">
+            <div class="se-stat-label">Application Container</div>
+            <div class="se-stat-value" style="font-size:17px; margin-top:10px;">
+                {% if docker.storage.in_container %}Running Inside Docker{% elif docker.engine_running %}{{ docker.container_status }}{% else %}Local Host Mode{% endif %}
+            </div>
+            <div class="se-stat-meta">{{ docker.cli_version }}</div>
+        </div>
+        <div class="se-stat-box">
+            <div class="se-stat-label">Database Storage</div>
+            <div class="se-stat-value" style="font-size:17px; margin-top:10px; color:{% if docker.storage.database_healthy %}#0f7e52{% else %}#b42323{% endif %};">
+                {% if docker.storage.database_healthy %}Healthy ({{ docker.storage.database_size_kb }} KB){% else %}Unavailable{% endif %}
+            </div>
+            <div class="se-stat-meta"><code>database/proctorsecure.db</code></div>
+        </div>
+        <div class="se-stat-box">
+            <div class="se-stat-label">Persistent Volumes</div>
+            <div class="se-stat-value" style="font-size:17px; margin-top:10px; color:#0f7e52;">Ready &amp; Mounted</div>
+            <div class="se-stat-meta">database/ &bull; data/ &bull; diagrams/</div>
+        </div>
+        <div class="se-stat-box">
+            <div class="se-stat-label">Application Health</div>
+            <div class="se-stat-value" style="font-size:17px; margin-top:10px; color:#0f7e52;">Online (Port {{ docker.application_port }})</div>
+            <div class="se-stat-meta">{{ docker.engine_message }}</div>
+        </div>
+    </section>
+
+    <div class="se-two-col">
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">Persistent Storage Directories</div>
+                    <div class="se-card-subtitle">Data preserved across container restarts via Docker volumes.</div>
+                </div>
+            </div>
+            <div class="se-table-wrap">
+                <table class="se-table" style="min-width:360px;">
+                    <thead><tr><th>Volume / Directory</th><th>Status</th><th>Files</th><th>Size (KB)</th></tr></thead>
+                    <tbody>
+                        {% for name, st in docker.storage.volumes.items() %}
+                        <tr>
+                            <td><code>{{ name }}</code></td>
+                            <td><span class="se-badge {% if st.exists %}se-badge-connected{% else %}se-badge-error{% endif %}">{{ 'Active' if st.exists else 'Missing' }}</span></td>
+                            <td>{{ st.file_count }}</td>
+                            <td>{{ st.size_kb }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <h4 style="font-size:13px; color:#173b60; margin:16px 0 8px;">SQLite Persisted Records</h4>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                {% for tbl, cnt in docker.storage.table_counts.items() %}
+                <span class="se-badge se-badge-neutral">{{ tbl }}: {{ cnt }}</span>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">Docker Configuration &amp; Commands</div>
+                    <div class="se-card-subtitle">Build and run ProctorSecure with persistent volume mounts.</div>
+                </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+                {% for fname, present in docker.files_present.items() %}
+                <span class="se-badge {% if present %}se-badge-connected{% else %}se-badge-error{% endif %}">
+                    {{ fname }}: {{ 'Present' if present else 'Missing' }}
+                </span>
+                {% endfor %}
+            </div>
+            <div style="display:grid; gap:10px;">
+                <div class="se-cmd-block">
+                    <code>{{ docker.commands.compose_up }}</code>
+                    <button type="button" class="se-btn se-btn-secondary se-btn-sm" data-copy-text="{{ docker.commands.compose_up }}">Copy</button>
+                </div>
+                <div class="se-cmd-block">
+                    <code>{{ docker.commands.build }}</code>
+                    <button type="button" class="se-btn se-btn-secondary se-btn-sm" data-copy-text="{{ docker.commands.build }}">Copy</button>
+                </div>
+                <div class="se-cmd-block">
+                    <code>{{ docker.commands.start }}</code>
+                    <button type="button" class="se-btn se-btn-secondary se-btn-sm" data-copy-text="{{ docker.commands.start }}">Copy</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div>
+                <div class="se-card-title">Recent Application Logs (<code>data/logs/proctorsecure.log</code>)</div>
+                <div class="se-card-subtitle">Latest runtime events persisted to the logs volume.</div>
+            </div>
+        </div>
+        {% if docker.storage.recent_log_lines %}
+        <pre style="background:#0f2136; color:#d8eeff; padding:14px; border-radius:12px; font-size:12px; overflow-x:auto; max-height:260px;">{% for line in docker.storage.recent_log_lines %}{{ line }}
+{% endfor %}</pre>
+        {% else %}
+        <p style="font-size:13px; color:#738ba3;">No log entries recorded yet.</p>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Software Engineering Concepts | ProctorSecure{% endblock %}
+{% block breadcrumb %}Faculty Demonstration{% endblock %}
+{% block heading %}Software Engineering Concepts Demonstration{% endblock %}
+
+{% block content %}
+<div class="se-container">
+    <section class="se-hero">
+        <div>
+            <div class="se-hero-eyebrow">Module 12 — Faculty Capstone Demonstration</div>
+            <h2>How ProctorSecure Implements Software Engineering Principles</h2>
+            <p>Each concept below is actively implemented in ProctorSecure with live modules you can demonstrate directly.</p>
+        </div>
+        <div class="se-hero-actions">
+            <a href="{{ url_for('se_hub.reports_dashboard') }}" class="se-btn se-btn-secondary">Back to Reports</a>
+            <a href="{{ url_for('se_hub.testing_dashboard') }}" class="se-btn se-btn-primary">Run Automated Tests</a>
+        </div>
+    </section>
+
+    {% for group in concepts_catalog %}
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div class="se-card-title">{{ group.unit }}</div>
+        </div>
+        <div class="se-hub-grid">
+            {% for name, desc, mod_label, endpoint in group.concepts %}
+            <article class="se-glass-card se-tool-card" style="padding:18px; background:rgba(247,251,255,0.9);">
+                <div>
+                    <span class="se-badge se-badge-connected">Implemented</span>
+                    <div class="se-tool-body" style="margin-top:10px;">
+                        <h3>{{ name }}</h3>
+                        <p>{{ desc }}</p>
+                    </div>
+                </div>
+                <div class="se-tool-actions">
+                    <a href="{{ url_for(endpoint) }}" class="se-btn se-btn-primary se-btn-sm">Demo: {{ mod_label }}</a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endfor %}
+</div>
+{% endblock %}

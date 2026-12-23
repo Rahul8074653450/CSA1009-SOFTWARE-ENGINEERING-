@@ -1,0 +1,397 @@
+{% extends "base.html" %}
+
+{% block title %}Programming Examination | ProctorSecure{% endblock %}
+{% block breadcrumb %}Programming Examination{% endblock %}
+{% block heading %}{% if is_editor_mode %}{{ active_exam['exam_name'] }} — Code Editor{% else %}Programming Examination{% endif %}{% endblock %}
+
+{% block content %}
+<div class="se-container">
+
+{% if is_editor_mode %}
+    <section class="se-hero">
+        <div>
+            <div class="se-hero-eyebrow">{{ active_exam['subject'] }} &bull; Sandboxed Python &amp; Java Execution</div>
+            <h2>{{ active_exam['exam_name'] }}</h2>
+            <p>
+                Write your solution in Python or Java, test it against sample test cases in an isolated sandbox, and
+                submit your final code to save in SQLite &amp; commit to GitHub.
+            </p>
+        </div>
+        <div class="se-hero-actions">
+            {% if session.get('role') == 'student' %}
+            <a href="{{ url_for('student_dashboard') }}" class="se-btn se-btn-secondary">Back to Dashboard</a>
+            {% else %}
+            <a href="{{ url_for('se_hub.programming_hub') }}" class="se-btn se-btn-secondary">All Programming Exams</a>
+            {% endif %}
+        </div>
+    </section>
+
+    {% if exam_questions %}
+    <div style="display:grid; grid-template-columns: 1fr 1.25fr; gap:20px; align-items:start;">
+        <!-- PROBLEM PANEL -->
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">Problem Statement</div>
+                    <div class="se-card-subtitle">Select a question below to view constraints and sample cases.</div>
+                </div>
+                <select id="questionSelector" style="padding:8px 12px; border-radius:9px; border:1px solid #c5dff5;">
+                    {% for q in exam_questions %}
+                    <option value="{{ q.id }}">Q{{ loop.index }}. {{ q.title }} ({{ q.marks }} marks)</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            {% for q in exam_questions %}
+            <div class="pq-panel" id="pq-panel-{{ q.id }}" style="display: {% if loop.first %}block{% else %}none{% endif %};">
+                <h3 style="color:#145690; margin-bottom:10px;">{{ loop.index }}. {{ q.title }} <span class="se-badge se-badge-neutral">{{ q.marks }} Marks</span></h3>
+                <div style="white-space:pre-wrap; font-size:14px; line-height:1.65; color:#234362; margin-bottom:14px;">{{ q.problem_statement }}</div>
+
+                {% if q.input_format %}
+                <div style="margin-bottom:10px;">
+                    <strong style="font-size:12px; color:#145690;">Input Format</strong>
+                    <div class="se-ascii-box">{{ q.input_format }}</div>
+                </div>
+                {% endif %}
+                {% if q.output_format %}
+                <div style="margin-bottom:10px;">
+                    <strong style="font-size:12px; color:#145690;">Output Format</strong>
+                    <div class="se-ascii-box">{{ q.output_format }}</div>
+                </div>
+                {% endif %}
+                {% if q.constraints_text %}
+                <div style="margin-bottom:12px;">
+                    <strong style="font-size:12px; color:#145690;">Constraints</strong>
+                    <div class="se-ascii-box">{{ q.constraints_text }}</div>
+                </div>
+                {% endif %}
+
+                <div>
+                    <strong style="font-size:12px; color:#145690;">Sample Test Cases</strong>
+                    {% for tc in q.sample_cases %}
+                    <div style="background:#f5faff; border:1px solid #d8ebfa; border-radius:10px; padding:10px; margin-top:8px; font-size:12px;">
+                        <div><strong>Input:</strong> <code>{{ tc.input }}</code></div>
+                        <div><strong>Expected Output:</strong> <code>{{ tc.expected }}</code></div>
+                    </div>
+                    {% else %}
+                    <p style="font-size:12px; color:#738ba3;">No sample test cases attached.</p>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </section>
+
+        <!-- CODE EDITOR & OUTPUT -->
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">Integrated Code Editor</div>
+                    <div class="se-card-subtitle">Supports Python 3 and Java (OpenJDK). Executed in an isolated sandbox.</div>
+                </div>
+                <select id="languageSelector" style="padding:8px 12px; border-radius:9px; border:1px solid #c5dff5; font-weight:700;">
+                    <option value="python">Python 3</option>
+                    <option value="java">Java</option>
+                </select>
+            </div>
+
+            <textarea id="codeEditor" spellcheck="false"
+                style="width:100%; min-height:330px; font-family:Consolas, 'Courier New', monospace; font-size:13px; line-height:1.55; padding:14px; border-radius:12px; border:1px solid #bcd9f2; background:#0f2136; color:#e6f4ff; resize:vertical;"
+            >{{ exam_questions[0].starter_code_python }}</textarea>
+
+            <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; align-items:center;">
+                <button type="button" id="runSampleBtn" class="se-btn se-btn-secondary">▶ Run Sample Tests</button>
+                <button type="button" id="submitCodeBtn" class="se-btn se-btn-success">✓ Submit Final Code</button>
+                <span id="execStatusBadge" class="se-badge se-badge-neutral">Ready</span>
+            </div>
+
+            <div id="execResultsBox" style="margin-top:16px;"></div>
+        </section>
+    </div>
+
+    <!-- SUBMISSION HISTORY -->
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div>
+                <div class="se-card-title">Submission History</div>
+                <div class="se-card-subtitle">Saved submissions with test case scores and GitHub version references.</div>
+            </div>
+        </div>
+        {% if submissions %}
+        <div class="se-table-wrap">
+            <table class="se-table">
+                <thead>
+                    <tr><th>Question</th><th>Language</th><th>Tests Passed</th><th>Marks</th><th>GitHub Status</th><th>Submitted</th><th>View</th></tr>
+                </thead>
+                <tbody>
+                    {% for s in submissions %}
+                    <tr>
+                        <td><strong>{{ s.question_title }}</strong></td>
+                        <td>{{ s.language|upper }}</td>
+                        <td>{{ s.test_passed }} / {{ s.test_total }}</td>
+                        <td><strong>{{ s.marks_obtained }} / {{ s.max_marks }}</strong></td>
+                        <td>
+                            {{ s.github_status }}
+                            {% if s.github_commit_sha %}<code>({{ s.github_commit_sha[:7] }})</code>{% endif %}
+                        </td>
+                        <td>{{ s.submitted_at }}</td>
+                        <td><a href="{{ url_for('se_hub.programming_submission_detail', submission_id=s.id) }}" class="se-btn se-btn-secondary se-btn-sm">Inspect</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="font-size:13px; color:#738ba3;">No code submissions recorded for this exam yet.</p>
+        {% endif %}
+    </section>
+
+    <script>
+    (function(){
+        const starters = {
+            {% for q in exam_questions %}
+            "{{ q.id }}": {
+                python: {{ q.starter_code_python|tojson }},
+                java: {{ q.starter_code_java|tojson }}
+            }{% if not loop.last %},{% endif %}
+            {% endfor %}
+        };
+        const examId = {{ active_exam['id'] }};
+        const qSel = document.getElementById("questionSelector");
+        const langSel = document.getElementById("languageSelector");
+        const editor = document.getElementById("codeEditor");
+        const badge = document.getElementById("execStatusBadge");
+        const outBox = document.getElementById("execResultsBox");
+        const csrf = (document.querySelector('meta[name="se-csrf-token"]') || {}).content || "";
+
+        editor.addEventListener("keydown", function(e){
+            if (e.key === "Tab") {
+                e.preventDefault();
+                const start = editor.selectionStart, end = editor.selectionEnd;
+                editor.value = editor.value.substring(0, start) + "    " + editor.value.substring(end);
+                editor.selectionStart = editor.selectionEnd = start + 4;
+            }
+        });
+
+        function loadStarter() {
+            const qid = qSel.value;
+            const lang = langSel.value;
+            document.querySelectorAll(".pq-panel").forEach(p => p.style.display = "none");
+            const panel = document.getElementById("pq-panel-" + qid);
+            if (panel) panel.style.display = "block";
+            if (starters[qid] && starters[qid][lang]) {
+                editor.value = starters[qid][lang];
+            }
+        }
+        qSel.addEventListener("change", loadStarter);
+        langSel.addEventListener("change", loadStarter);
+
+        function renderExecResults(data, isSubmit) {
+            let html = "";
+            if (data.error) {
+                html += '<div class="se-alert se-alert-error" style="margin-bottom:10px;">' + data.error + '</div>';
+            }
+            const exec = isSubmit ? (data.execution || {}) : data;
+            if (exec.execution_mode) {
+                html += '<div style="font-size:12px; color:#536e89; margin-bottom:8px;">Sandbox: <strong>' + exec.execution_mode + '</strong> &bull; Passed: <strong>' + exec.passed_count + '/' + exec.total_count + '</strong></div>';
+            }
+            if (isSubmit && data.ok) {
+                const gh = data.github || {};
+                html += '<div class="se-alert se-alert-success" style="margin-bottom:10px;">' +
+                    'Submission #' + data.submission_id + ' saved! Score: ' + data.marks_obtained + '/' + data.max_marks +
+                    ' &bull; GitHub: ' + (gh.status || 'Local Only') +
+                    (gh.commit_sha ? ' (' + gh.commit_sha.slice(0, 7) + ')' : '') +
+                    '</div>';
+            }
+            (exec.results || []).forEach(function(r){
+                const cls = r.passed ? "se-alert-success" : "se-alert-error";
+                html += '<div class="se-alert ' + cls + '" style="margin-bottom:8px; font-weight:500;">' +
+                    '<strong>Test Case #' + r.case_index + ' (' + (r.is_sample ? 'Sample' : 'Hidden') + '): ' +
+                    (r.passed ? 'PASSED' : 'FAILED') + '</strong> (' + r.execution_time_ms + ' ms)' +
+                    (r.is_sample ? '<br><small>Expected: <code>' + (r.expected || '') + '</code> | Actual: <code>' + (r.actual || '') + '</code></small>' : '') +
+                    (r.error ? '<br><small>Error: ' + r.error + '</small>' : '') +
+                    '</div>';
+            });
+            outBox.innerHTML = html;
+        }
+
+        document.getElementById("runSampleBtn").addEventListener("click", async function(){
+            badge.textContent = "Running...";
+            const resp = await fetch("{{ url_for('se_hub.programming_run_sample') }}", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
+                body: JSON.stringify({ question_id: qSel.value, language: langSel.value, source_code: editor.value })
+            });
+            const data = await resp.json();
+            badge.textContent = data.ok ? (data.passed_count + "/" + data.total_count + " Passed") : "Error";
+            renderExecResults(data, false);
+        });
+
+        document.getElementById("submitCodeBtn").addEventListener("click", async function(){
+            if (!confirm("Submit this code as your final answer?")) return;
+            badge.textContent = "Submitting...";
+            const resp = await fetch("{{ url_for('se_hub.programming_submit_code') }}", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
+                body: JSON.stringify({ exam_id: examId, question_id: qSel.value, language: langSel.value, source_code: editor.value })
+            });
+            const data = await resp.json();
+            badge.textContent = data.ok ? "Submitted" : "Failed";
+            renderExecResults(data, true);
+        });
+    })();
+    </script>
+    {% else %}
+    <section class="se-glass-card">
+        <div class="se-alert se-alert-info">No programming questions have been added to this examination yet.</div>
+    </section>
+    {% endif %}
+
+{% else %}
+    <!-- PROGRAMMING HUB (CREATE QUESTIONS + LAUNCH EXAMS) -->
+    <section class="se-hero">
+        <div>
+            <div class="se-hero-eyebrow">Module 2 — Integrated Programming Examinations &amp; GitHub Versioning</div>
+            <h2>Programming Examinations</h2>
+            <p>
+                Create Python and Java programming problems with sample &amp; hidden test cases, run student solutions in
+                a restricted sandbox, and version submissions via GitHub commits.
+            </p>
+        </div>
+    </section>
+
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div>
+                <div class="se-card-title">Available Programming Examinations</div>
+                <div class="se-card-subtitle">Launch the integrated code editor for any examination with programming questions.</div>
+            </div>
+        </div>
+        {% if exams %}
+        <div class="se-table-wrap">
+            <table class="se-table">
+                <thead><tr><th>Examination</th><th>Subject</th><th>Type</th><th>Status</th><th>Code Qs</th><th>Action</th></tr></thead>
+                <tbody>
+                    {% for e in exams %}
+                    {% if session.get('role') != 'student' or (e.status == 'Active' and (e.prog_count > 0 or e.exam_type in ('Programming', 'Mixed'))) %}
+                    <tr>
+                        <td><strong>{{ e.exam_name }}</strong></td>
+                        <td>{{ e.subject }}</td>
+                        <td><span class="se-badge se-badge-neutral">{{ e.exam_type or 'MCQ' }}</span></td>
+                        <td><span class="se-badge {% if e.status == 'Active' %}se-badge-connected{% else %}se-badge-neutral{% endif %}">{{ e.status }}</span></td>
+                        <td>{{ e.prog_count }}</td>
+                        <td>
+                            {% if e.prog_count > 0 %}
+                            <a href="{{ url_for('se_hub.programming_take_exam', exam_id=e.id) }}" class="se-btn se-btn-primary se-btn-sm">Open Code Editor</a>
+                            {% else %}
+                            <span style="font-size:12px; color:#738ba3;">Add questions below</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="font-size:13px; color:#738ba3;">No examinations created yet.</p>
+        {% endif %}
+    </section>
+
+    {% if session.get('role') in ('admin', 'faculty') %}
+    <div class="se-two-col">
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">Add Programming Question</div>
+                    <div class="se-card-subtitle">Attach a Python / Java problem with sample &amp; hidden test cases to an exam.</div>
+                </div>
+            </div>
+            <form method="POST" action="{{ url_for('se_hub.programming_hub') }}" class="se-form-grid">
+                <div class="se-field">
+                    <label for="exam_id">Examination</label>
+                    <select id="exam_id" name="exam_id" required>
+                        <option value="">Select Examination</option>
+                        {% for e in exams %}
+                        <option value="{{ e.id }}">{{ e.exam_name }} ({{ e.status }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="se-field">
+                    <label for="marks">Marks</label>
+                    <input type="number" id="marks" name="marks" min="1" max="500" value="20" required>
+                </div>
+                <div class="se-field full">
+                    <label for="title">Question Title</label>
+                    <input type="text" id="title" name="title" placeholder="e.g. Sum of Array Elements" required>
+                </div>
+                <div class="se-field full">
+                    <label for="problem_statement">Problem Statement</label>
+                    <textarea id="problem_statement" name="problem_statement" required placeholder="Describe the problem clearly..."></textarea>
+                </div>
+                <div class="se-field">
+                    <label for="input_format">Input Format</label>
+                    <textarea id="input_format" name="input_format" placeholder="First line contains N..."></textarea>
+                </div>
+                <div class="se-field">
+                    <label for="output_format">Output Format</label>
+                    <textarea id="output_format" name="output_format" placeholder="Print a single integer..."></textarea>
+                </div>
+                <div class="se-field full">
+                    <label for="constraints_text">Constraints</label>
+                    <input type="text" id="constraints_text" name="constraints_text" placeholder="1 <= N <= 10^5">
+                </div>
+                <div class="se-field">
+                    <label for="sample_input_single">Sample Input</label>
+                    <textarea id="sample_input_single" name="sample_input_single" placeholder="3&#10;1 2 3"></textarea>
+                </div>
+                <div class="se-field">
+                    <label for="sample_expected_single">Sample Expected Output</label>
+                    <textarea id="sample_expected_single" name="sample_expected_single" placeholder="6"></textarea>
+                </div>
+                <div class="se-field">
+                    <label for="hidden_input_single">Hidden Evaluation Input</label>
+                    <textarea id="hidden_input_single" name="hidden_input_single" placeholder="4&#10;10 20 30 40"></textarea>
+                </div>
+                <div class="se-field">
+                    <label for="hidden_expected_single">Hidden Expected Output</label>
+                    <textarea id="hidden_expected_single" name="hidden_expected_single" placeholder="100"></textarea>
+                </div>
+                <div class="se-field full">
+                    <button type="submit" class="se-btn se-btn-primary">+ Add Programming Question</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">Configured Programming Questions ({{ questions|length }})</div>
+                    <div class="se-card-subtitle">All Python &amp; Java problems stored in SQLite.</div>
+                </div>
+            </div>
+            {% if questions %}
+            <div class="se-table-wrap">
+                <table class="se-table" style="min-width:380px;">
+                    <thead><tr><th>Title</th><th>Exam</th><th>Marks</th><th>Open</th></tr></thead>
+                    <tbody>
+                        {% for q in questions %}
+                        <tr>
+                            <td><strong>{{ q.title }}</strong></td>
+                            <td>{{ q.exam_name }}</td>
+                            <td>{{ q.marks }}</td>
+                            <td><a href="{{ url_for('se_hub.programming_take_exam', exam_id=q.exam_id) }}" class="se-btn se-btn-secondary se-btn-sm">Editor</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p style="font-size:13px; color:#738ba3;">No programming questions added yet.</p>
+            {% endif %}
+        </section>
+    </div>
+    {% endif %}
+{% endif %}
+
+</div>
+{% endblock %}

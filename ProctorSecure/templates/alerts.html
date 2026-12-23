@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Alert Management | ProctorSecure{% endblock %}
+{% block breadcrumb %}Surveillance / Alerts{% endblock %}
+{% block heading %}Alert Management{% endblock %}
+
+{% block content %}
+<div class="se-container">
+    <section class="se-hero">
+        <div>
+            <div class="se-hero-eyebrow">AI Surveillance Integrity Alerts</div>
+            <h2>Alert History &amp; Invigilator Review</h2>
+            <p>Review live webcam alerts and persisted database alert logs. Flagged events require human review.</p>
+        </div>
+        <div class="se-hero-actions">
+            <button type="button" onclick="loadAlerts()" class="se-btn se-btn-primary">Refresh Live Alerts</button>
+            <button type="button" onclick="deleteAllAlerts()" class="se-btn se-btn-sm" style="background:#ffe3e3; color:#b42323;">Delete All History</button>
+        </div>
+    </section>
+
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div>
+                <div class="se-card-title">Active Session Alerts</div>
+                <div class="se-card-subtitle" id="refreshStatus" aria-live="polite">Live feed from AlertManager</div>
+            </div>
+        </div>
+        <div class="se-table-wrap">
+            <table class="se-table">
+                <thead><tr><th>Date &amp; Time</th><th>Event</th><th>Description</th><th>Review Status</th></tr></thead>
+                <tbody id="alertTable">
+                    {% for alert in alerts %}
+                    <tr>
+                        <td>{{ alert.timestamp }}</td>
+                        <td><strong>{{ alert.event }}</strong></td>
+                        <td>{{ alert.description }}</td>
+                        <td><span class="se-badge se-badge-warn">{{ alert.status }}</span></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" style="color:#738ba3;">No live session alerts recorded yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div>
+                <div class="se-card-title">Persisted Alert Audit Log (SQLite)</div>
+                <div class="se-card-subtitle">Stored across container restarts for audit compliance.</div>
+            </div>
+        </div>
+        {% if db_alerts %}
+        <div class="se-table-wrap">
+            <table class="se-table">
+                <thead><tr><th>Timestamp</th><th>Event</th><th>Description</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                    {% for a in db_alerts %}
+                    <tr>
+                        <td>{{ a.created_at }}</td>
+                        <td><strong>{{ a.event }}</strong></td>
+                        <td>{{ a.description }}</td>
+                        <td>
+                            <span class="se-badge {% if a.review_status == 'Reviewed' %}se-badge-connected{% elif a.review_status == 'Escalated' %}se-badge-error{% else %}se-badge-warn{% endif %}">
+                                {{ a.review_status }}
+                            </span>
+                        </td>
+                        <td>
+                            <form method="POST" action="{{ url_for('review_db_alert', alert_id=a.id) }}" style="display:flex; gap:6px; margin:0;">
+                                <button type="submit" name="review_status" value="Reviewed" class="se-btn se-btn-secondary se-btn-sm">Mark Reviewed</button>
+                                <button type="submit" name="review_status" value="Escalated" class="se-btn se-btn-sm" style="background:#ffe3e3; color:#b42323;">Escalate</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="font-size:13px; color:#738ba3;">No persisted alerts in SQLite yet.</p>
+        {% endif %}
+    </section>
+</div>
+
+<script>
+async function loadAlerts() {
+    const table = document.getElementById("alertTable");
+    const status = document.getElementById("refreshStatus");
+    status.textContent = "Refreshing alerts...";
+    try {
+        const response = await fetch("/api/alerts", { cache: "no-store" });
+        if (!response.ok) throw new Error("Unable to retrieve alerts.");
+        const alerts = await response.json();
+        table.replaceChildren();
+        if (alerts.length === 0) {
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+            cell.colSpan = 4;
+            cell.textContent = "No alerts recorded yet.";
+            row.appendChild(cell);
+            table.appendChild(row);
+            status.textContent = "No alerts to display.";
+            return;
+        }
+        alerts.forEach(alert => {
+            const row = document.createElement("tr");
+            [alert.timestamp, alert.event, alert.description, alert.status].forEach(val => {
+                const cell = document.createElement("td");
+                cell.textContent = val ?? "";
+                row.appendChild(cell);
+            });
+            table.appendChild(row);
+        });
+        status.textContent = "Alert history refreshed. Total alerts: " + alerts.length;
+    } catch (err) {
+        status.textContent = "Failed to refresh alert history.";
+    }
+}
+
+async function deleteAllAlerts() {
+    if (!confirm("Are you sure you want to delete all alert history? This action cannot be undone.")) return;
+    const status = document.getElementById("refreshStatus");
+    status.textContent = "Deleting alert history...";
+    try {
+        const response = await fetch("/api/alerts/clear", { method: "POST" });
+        const result = await response.json();
+        if (!response.ok || result.status !== "success") throw new Error(result.message || "Unable to delete alerts.");
+        window.location.reload();
+    } catch (err) {
+        status.textContent = "Failed to delete alert history.";
+    }
+}
+</script>
+{% endblock %}

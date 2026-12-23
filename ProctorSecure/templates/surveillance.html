@@ -1,0 +1,92 @@
+
+{% extends "base.html" %}
+
+{% block title %}Live Surveillance | ProctorSecure{% endblock %}
+{% block breadcrumb %}Surveillance{% endblock %}
+{% block heading %}Live Examination Surveillance{% endblock %}
+
+{% block content %}
+<div class="se-container">
+    <section class="se-hero">
+        <div>
+            <div class="se-hero-eyebrow">Real-Time OpenCV Integrity Monitoring</div>
+            <h2>Live Webcam Surveillance</h2>
+            <p>Monitor the examination using your webcam. Missing or multiple face detections trigger alerts in Alert Management.</p>
+        </div>
+        <div class="se-hero-actions">
+            <button type="button" onclick="startCamera()" class="se-btn se-btn-primary">Start Surveillance</button>
+            <button type="button" onclick="stopCamera()" class="se-btn se-btn-secondary">Stop Surveillance</button>
+        </div>
+    </section>
+
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div>
+                <div class="se-card-title">Live Camera Feed</div>
+                <div class="se-card-subtitle" id="cameraStatus">Camera is stopped.</div>
+            </div>
+            <a href="{{ url_for('alerts_page') }}" class="se-btn se-btn-secondary se-btn-sm">View Alert History</a>
+        </div>
+
+        <img
+            id="cameraFeed"
+            alt="Live examination camera feed"
+            style="display:none; width:100%; max-width:820px; border-radius:14px; background:#0f2136; border:1px solid #cce3f6;"
+        >
+    </section>
+</div>
+
+<script>
+let cameraRunning = false;
+let refreshTimer = null;
+
+async function startCamera() {
+    try {
+        const response = await fetch("/camera/start", { method: "POST" });
+        const data = await response.json();
+        if (!response.ok) {
+            document.getElementById("cameraStatus").textContent = data.message;
+            return;
+        }
+        cameraRunning = true;
+        document.getElementById("cameraStatus").textContent = "Surveillance is active.";
+        document.getElementById("cameraFeed").style.display = "block";
+        if (refreshTimer === null) {
+            refreshTimer = setInterval(updateFrame, 150);
+        }
+        updateFrame();
+    } catch (error) {
+        document.getElementById("cameraStatus").textContent = "Unable to start the camera.";
+    }
+}
+
+async function updateFrame() {
+    if (!cameraRunning) return;
+    try {
+        const response = await fetch("/camera/frame");
+        const data = await response.json();
+        if (response.ok && data.frame) {
+            document.getElementById("cameraFeed").src = "data:image/jpeg;base64," + data.frame;
+        }
+    } catch (error) {
+        console.error("Unable to retrieve camera frame.");
+    }
+}
+
+async function stopCamera() {
+    cameraRunning = false;
+    if (refreshTimer !== null) {
+        clearInterval(refreshTimer);
+        refreshTimer = null;
+    }
+    try {
+        await fetch("/camera/stop", { method: "POST" });
+    } catch (error) {
+        console.error("Unable to stop the camera.");
+    }
+    document.getElementById("cameraFeed").src = "";
+    document.getElementById("cameraFeed").style.display = "none";
+    document.getElementById("cameraStatus").textContent = "Camera is stopped.";
+}
+</script>
+{% endblock %}

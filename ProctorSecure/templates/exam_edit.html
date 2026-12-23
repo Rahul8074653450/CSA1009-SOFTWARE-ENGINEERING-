@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Examination | ProctorSecure{% endblock %}
+{% block breadcrumb %}Examinations / Edit{% endblock %}
+{% block heading %}Edit Scheduled Examination{% endblock %}
+
+{% block content %}
+<div class="se-container">
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div>
+                <div class="se-card-title">Update Examination Details</div>
+                <div class="se-card-subtitle">Only scheduled examinations can be modified before starting.</div>
+            </div>
+            <a href="{{ url_for('examination_management') }}" class="se-btn se-btn-secondary se-btn-sm">Back to Examinations</a>
+        </div>
+
+        {% if error %}<div class="se-alert se-alert-error" style="margin-bottom:14px;">{{ error }}</div>{% endif %}
+
+        <form method="POST" class="se-form-grid">
+            <div class="se-field">
+                <label for="exam_name">Examination Title</label>
+                <input type="text" id="exam_name" name="exam_name" value="{{ examination['exam_name'] }}" required>
+            </div>
+            <div class="se-field">
+                <label for="subject">Subject</label>
+                <input type="text" id="subject" name="subject" value="{{ examination['subject'] }}" required>
+            </div>
+            <div class="se-field">
+                <label for="exam_type">Examination Type</label>
+                <select id="exam_type" name="exam_type">
+                    {% for et in ('MCQ', 'Programming', 'Mixed') %}
+                    <option value="{{ et }}" {% if (examination['exam_type'] or 'MCQ') == et %}selected{% endif %}>{{ et }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="se-field">
+                <label for="exam_date">Examination Date</label>
+                <input type="date" id="exam_date" name="exam_date" value="{{ examination['exam_date'] }}" required>
+            </div>
+            <div class="se-field">
+                <label for="start_time">Start Time</label>
+                <input type="time" id="start_time" name="start_time" value="{{ examination['start_time'] }}" required>
+            </div>
+            <div class="se-field">
+                <label for="end_time">End Time</label>
+                <input type="time" id="end_time" name="end_time" value="{{ examination['end_time'] or '' }}">
+            </div>
+            <div class="se-field">
+                <label for="duration">Duration (Minutes)</label>
+                <input type="number" id="duration" name="duration" min="1" value="{{ examination['duration'] }}" required>
+            </div>
+            <div class="se-field">
+                <label for="total_marks">Total Marks</label>
+                <input type="number" id="total_marks" name="total_marks" min="1" value="{{ examination['total_marks'] }}" required>
+            </div>
+            <div class="se-field full">
+                <label for="instructions">Instructions</label>
+                <textarea id="instructions" name="instructions">{{ examination['instructions'] or '' }}</textarea>
+            </div>
+            <div class="se-field full" style="flex-direction:row; gap:10px;">
+                <button type="submit" class="se-btn se-btn-primary">Save Changes</button>
+                <a href="{{ url_for('examination_management') }}" class="se-btn se-btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

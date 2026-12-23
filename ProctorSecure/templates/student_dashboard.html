@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard | ProctorSecure{% endblock %}
+{% block breadcrumb %}Student Portal{% endblock %}
+{% block heading %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="se-container">
+
+    <!-- STUDENT PROFILE HERO -->
+    <section class="se-hero">
+        <div>
+            <div class="se-hero-eyebrow">Student Examination &amp; Performance Portal</div>
+            <h2>Welcome, {{ student_name or session.get('username', 'Student') }}</h2>
+            <p>
+                <strong>Registration No:</strong> {{ profile.registration_number if profile else session.get('username') }}
+                &bull; <strong>Department:</strong> {{ profile.department if profile else 'Computer Science' }}
+                &bull; <strong>Course:</strong> {{ profile.course if profile else 'Software Engineering' }}
+            </p>
+        </div>
+        <div class="se-hero-actions">
+            <a href="{{ url_for('se_hub.programming_hub') }}" class="se-btn se-btn-primary">Open Programming Exams</a>
+            <a href="{{ url_for('se_hub.submissions_dashboard') }}" class="se-btn se-btn-secondary">My Submissions</a>
+        </div>
+    </section>
+
+    <!-- STUDENT STATS -->
+    <section class="se-stats-grid">
+        <div class="se-stat-box">
+            <div class="se-stat-label">Available Exams</div>
+            <div class="se-stat-value">{{ available_exams|length }}</div>
+            <div class="se-stat-meta">{{ pending_exams|length }} pending to attempt</div>
+        </div>
+        <div class="se-stat-box">
+            <div class="se-stat-label">Programming Exams</div>
+            <div class="se-stat-value" style="color:#1678c8;">{{ programming_exams|length }}</div>
+            <div class="se-stat-meta">Python &amp; Java coding</div>
+        </div>
+        <div class="se-stat-box">
+            <div class="se-stat-label">Completed Exams</div>
+            <div class="se-stat-value" style="color:#0f7e52;">{{ completed_exams|length }}</div>
+            <div class="se-stat-meta">Submitted or finished</div>
+        </div>
+        <div class="se-stat-box">
+            <div class="se-stat-label">Performance Avg</div>
+            <div class="se-stat-value">{{ avg_pct }}%</div>
+            <div class="se-stat-meta">{{ released_results|length }} released result(s)</div>
+        </div>
+    </section>
+
+    <!-- AVAILABLE & PROGRAMMING EXAMINATIONS -->
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div>
+                <div class="se-card-title">Available Examinations</div>
+                <div class="se-card-subtitle">Active MCQ and Programming examinations open for your attempt.</div>
+            </div>
+        </div>
+
+        {% if available_exams %}
+        <div class="se-table-wrap">
+            <table class="se-table">
+                <thead>
+                    <tr>
+                        <th>Examination</th>
+                        <th>Subject</th>
+                        <th>Type</th>
+                        <th>Schedule</th>
+                        <th>Duration</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exam in available_exams %}
+                    <tr>
+                        <td><strong>{{ exam.exam_name }}</strong></td>
+                        <td>{{ exam.subject }}</td>
+                        <td><span class="se-badge se-badge-neutral">{{ exam.exam_type or 'MCQ' }}</span></td>
+                        <td>{{ exam.exam_date }} {{ exam.start_time }}</td>
+                        <td>{{ exam.duration }} min</td>
+                        <td style="display:flex; gap:8px; flex-wrap:wrap;">
+                            {% if exam.mcq_count > 0 and exam.public_token %}
+                            <a href="{{ url_for('public_exam', token=exam.public_token) }}" class="se-btn se-btn-primary se-btn-sm">
+                                Start MCQ Exam
+                            </a>
+                            {% endif %}
+                            {% if exam.prog_count > 0 or exam.exam_type in ('Programming', 'Mixed') %}
+                            <a href="{{ url_for('se_hub.programming_take_exam', exam_id=exam.id) }}" class="se-btn se-btn-success se-btn-sm">
+                                Open Code Editor
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="se-alert se-alert-info">
+            No active examinations right now. Upcoming or completed examinations appear in your history below.
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- PROGRAMMING SUBMISSIONS & GITHUB REFERENCES + RELEASED RESULTS -->
+    <div class="se-two-col">
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">My Programming Submissions &amp; GitHub Refs</div>
+                    <div class="se-card-subtitle">Your submitted Python/Java solutions and verified commit references.</div>
+                </div>
+            </div>
+            {% if prog_submissions %}
+            <div class="se-table-wrap">
+                <table class="se-table" style="min-width:420px;">
+                    <thead><tr><th>Question</th><th>Lang</th><th>Tests</th><th>GitHub Ref</th><th>Detail</th></tr></thead>
+                    <tbody>
+                        {% for ps in prog_submissions %}
+                        <tr>
+                            <td><strong>{{ ps.question_title }}</strong><br><small>{{ ps.exam_name }}</small></td>
+                            <td>{{ ps.language|upper }}</td>
+                            <td>{{ ps.test_passed }}/{{ ps.test_total }}</td>
+                            <td>
+                                {% if ps.github_commit_sha %}
+                                    <code>{{ ps.github_commit_sha[:7] }}</code>
+                                {% else %}
+                                    <span class="se-badge se-badge-neutral">Local</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('se_hub.programming_submission_detail', submission_id=ps.id) }}" class="se-btn se-btn-secondary se-btn-sm">View</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p style="font-size:13px; color:#738ba3;">No programming submissions yet.</p>
+            {% endif %}
+        </section>
+
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">My Released Results</div>
+                    <div class="se-card-subtitle">Official marks released by faculty for your examinations.</div>
+                </div>
+            </div>
+            {% if released_results or mcq_submissions %}
+            <div class="se-table-wrap">
+                <table class="se-table" style="min-width:400px;">
+                    <thead><tr><th>Examination</th><th>MCQ</th><th>Code</th><th>Total</th><th>%</th></tr></thead>
+                    <tbody>
+                        {% for r in released_results %}
+                        <tr>
+                            <td><strong>{{ r.exam_name }}</strong><br><small>{{ r.subject }}</small></td>
+                            <td>{{ r.mcq_marks }}</td>
+                            <td>{{ r.programming_marks }}</td>
+                            <td><strong>{{ r.total_marks_obtained }} / {{ r.max_marks }}</strong></td>
+                            <td><span class="se-badge se-badge-connected">{{ r.percentage }}%</span></td>
+                        </tr>
+                        {% endfor %}
+                        {% if not released_results %}
+                            {% for s in mcq_submissions %}
+                            <tr>
+                                <td><strong>{{ s.exam_name }}</strong></td>
+                                <td>{{ s.marks_obtained }}</td>
+                                <td>0</td>
+                                <td><strong>{{ s.marks_obtained }} / {{ s.total_marks }}</strong></td>
+                                <td><span class="se-badge se-badge-connected">Submitted</span></td>
+                            </tr>
+                            {% endfor %}
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p style="font-size:13px; color:#738ba3;">No results released yet.</p>
+            {% endif %}
+        </section>
+    </div>
+
+</div>
+{% endblock %}

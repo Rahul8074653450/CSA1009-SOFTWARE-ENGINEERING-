@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Student Management | ProctorSecure{% endblock %}
+{% block breadcrumb %}Student Directory{% endblock %}
+{% block heading %}Student Management{% endblock %}
+
+{% block content %}
+<div class="se-container">
+
+    <section class="se-hero">
+        <div>
+            <div class="se-hero-eyebrow">Student Account &amp; Profile Management</div>
+            <h2>Manage Enrolled Students</h2>
+            <p>Register student accounts with unique registration numbers, department, course, and login credentials.</p>
+        </div>
+    </section>
+
+    <div class="se-two-col">
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">Register New Student</div>
+                    <div class="se-card-subtitle">All registration numbers and usernames are validated for uniqueness.</div>
+                </div>
+            </div>
+
+            {% if message %}
+                <div class="se-alert se-alert-success" style="margin-bottom:14px;">{{ message }}</div>
+            {% endif %}
+            {% if error %}
+                <div class="se-alert se-alert-error" style="margin-bottom:14px;">{{ error }}</div>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('student_management') }}" class="se-form-grid">
+                <div class="se-field full">
+                    <label for="full_name">Student Full Name</label>
+                    <input id="full_name" name="full_name" type="text" required maxlength="100" placeholder="e.g. Rahul G.">
+                </div>
+                <div class="se-field">
+                    <label for="registration_number">Registration Number</label>
+                    <input id="registration_number" name="registration_number" type="text" maxlength="40" placeholder="e.g. 192572008">
+                </div>
+                <div class="se-field">
+                    <label for="department">Department</label>
+                    <input id="department" name="department" type="text" value="Computer Science" maxlength="80">
+                </div>
+                <div class="se-field">
+                    <label for="course">Course</label>
+                    <input id="course" name="course" type="text" value="B.E. Computer Science" maxlength="80">
+                </div>
+                <div class="se-field">
+                    <label for="email">Email</label>
+                    <input id="email" name="email" type="email" maxlength="120" placeholder="student@university.edu">
+                </div>
+                <div class="se-field">
+                    <label for="username">Username</label>
+                    <input id="username" name="username" type="text" required minlength="3" maxlength="50">
+                </div>
+                <div class="se-field">
+                    <label for="password">Password (min 8 chars)</label>
+                    <input id="password" name="password" type="password" required minlength="8" autocomplete="new-password">
+                </div>
+                <div class="se-field full">
+                    <button type="submit" class="se-btn se-btn-primary">Create Student Account</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">Registered Students ({{ students|length }})</div>
+                    <div class="se-card-subtitle">Active student accounts linked with exam submissions &amp; results.</div>
+                </div>
+            </div>
+
+            {% if students %}
+            <div class="se-table-wrap">
+                <table class="se-table" style="min-width:520px;">
+                    <thead>
+                        <tr>
+                            <th>Reg No</th>
+                            <th>Full Name</th>
+                            <th>Username</th>
+                            <th>Department</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for student in students %}
+                        <tr>
+                            <td><code>{{ student.registration_number }}</code></td>
+                            <td><strong>{{ student.full_name }}</strong></td>
+                            <td>{{ student.username }}</td>
+                            <td>{{ student.department }}<br><small style="color:#70889f;">{{ student.course }}</small></td>
+                            <td>
+                                <form method="POST"
+                                      action="{{ url_for('delete_student', student_id=student.id) }}"
+                                      onsubmit="return confirm('Delete this student account?');">
+                                    <button class="se-btn se-btn-sm" style="background:#ffe3e3; color:#b42323;" type="submit">
+                                        Delete
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+                <p style="font-size:13px; color:#738ba3;">No student accounts have been created yet.</p>
+            {% endif %}
+        </section>
+    </div>
+
+</div>
+{% endblock %}

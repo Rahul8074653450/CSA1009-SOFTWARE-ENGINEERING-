@@ -1,0 +1,31 @@
+<mxfile host="app.diagrams.net" modified="2026-11-26T00:00:00.000Z" agent="ProctorSecure-SE-Platform" version="24.7.17">
+  <diagram name="Admin and Faculty Structure" id="admin_and_faculty_structure">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="root" value="ProctorSecure Governance" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7f5ff;strokeColor=#1678c8;fontColor=#173b60;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="370" y="30" width="240" height="54" as="geometry"/></mxCell>
+        <mxCell id="admin" value="System Administrator" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2f8ee;strokeColor=#139463;fontColor=#124e36;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="130" y="135" width="230" height="54" as="geometry"/></mxCell>
+        <mxCell id="faculty" value="Faculty / Invigilator" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4dd;strokeColor=#d98218;fontColor=#6e4206;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="610" y="135" width="230" height="54" as="geometry"/></mxCell>
+        <mxCell id="ag1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1678c8;" edge="1" parent="1" source="root" target="admin"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="ag2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1678c8;" edge="1" parent="1" source="root" target="faculty"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="a1" value="Manage Students &amp; Faculty Accounts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7f5ff;strokeColor=#1678c8;fontColor=#173b60;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="70" y="240" width="300" height="46" as="geometry"/></mxCell>
+        <mxCell id="a2" value="Configure GitHub, Jira &amp; Docker Settings" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7f5ff;strokeColor=#1678c8;fontColor=#173b60;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="70" y="305" width="300" height="46" as="geometry"/></mxCell>
+        <mxCell id="a3" value="Run Automated QA &amp; System Reports" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7f5ff;strokeColor=#1678c8;fontColor=#173b60;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="70" y="370" width="300" height="46" as="geometry"/></mxCell>
+        <mxCell id="a4" value="Manage System Architecture Diagrams" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7f5ff;strokeColor=#1678c8;fontColor=#173b60;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="70" y="435" width="300" height="46" as="geometry"/></mxCell>
+        <mxCell id="f1" value="Create &amp; Schedule MCQ/Programming Exams" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7f5ff;strokeColor=#1678c8;fontColor=#173b60;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="560" y="240" width="310" height="46" as="geometry"/></mxCell>
+        <mxCell id="f2" value="Review Code &amp; GitHub Submission History" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7f5ff;strokeColor=#1678c8;fontColor=#173b60;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="560" y="305" width="310" height="46" as="geometry"/></mxCell>
+        <mxCell id="f3" value="Live Webcam Surveillance &amp; Alert Review" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7f5ff;strokeColor=#1678c8;fontColor=#173b60;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="560" y="370" width="310" height="46" as="geometry"/></mxCell>
+        <mxCell id="f4" value="Evaluate Marks &amp; Manage Kanban Tasks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7f5ff;strokeColor=#1678c8;fontColor=#173b60;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="560" y="435" width="310" height="46" as="geometry"/></mxCell>
+        <mxCell id="ea1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1678c8;" edge="1" parent="1" source="admin" target="a1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="ea2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1678c8;" edge="1" parent="1" source="admin" target="a2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="ea3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1678c8;" edge="1" parent="1" source="admin" target="a3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="ea4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1678c8;" edge="1" parent="1" source="admin" target="a4"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="ef1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1678c8;" edge="1" parent="1" source="faculty" target="f1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="ef2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1678c8;" edge="1" parent="1" source="faculty" target="f2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="ef3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1678c8;" edge="1" parent="1" source="faculty" target="f3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="ef4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1678c8;" edge="1" parent="1" source="faculty" target="f4"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

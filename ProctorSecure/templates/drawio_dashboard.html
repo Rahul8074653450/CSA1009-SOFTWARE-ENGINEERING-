@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Draw.io Software Design | ProctorSecure{% endblock %}
+{% block heading %}Design &amp; Architecture Studio (Draw.io){% endblock %}
+
+{% block content %}
+<div class="se-container">
+
+    <section class="se-hero">
+        <div>
+            <div class="se-hero-eyebrow">CSA10 Unit 2 — Software Design &amp; UML Architecture</div>
+            <h2>Draw.io (diagrams.net) Integration</h2>
+            <p>
+                Create, edit, and manage Use Case, System Architecture, Activity, Database ER, and Data Flow
+                diagrams for ProctorSecure. Diagram files are persisted inside the project <code>diagrams/</code> folder.
+            </p>
+        </div>
+        <div class="se-hero-actions">
+            <a href="{{ url_for('se_hub.hub_home') }}" class="se-btn se-btn-secondary">Back to SE Hub</a>
+            <a href="https://app.diagrams.net/" target="_blank" rel="noopener noreferrer" class="se-btn se-btn-primary">
+                Open Draw.io (diagrams.net)
+            </a>
+        </div>
+    </section>
+
+    <!-- DIAGRAM CREATION & MANAGEMENT CARDS -->
+    <section class="se-hub-grid">
+        {% for d in diagrams %}
+        <article class="se-glass-card hoverable se-tool-card">
+            <div>
+                <div class="se-tool-top">
+                    <span class="se-badge se-badge-connected">{{ d.diagram_type }}</span>
+                    <span class="se-badge se-badge-neutral">{{ d.size_bytes }} B</span>
+                </div>
+                <div class="se-tool-body" style="margin-top: 12px;">
+                    <h3>{{ d.title }}</h3>
+                    <p>{{ d.description }}</p>
+                </div>
+                <div class="se-ascii-box" style="margin-top: 12px;">{% for line in d.spec_lines %}{{ line }}
+{% endfor %}</div>
+            </div>
+
+            <div class="se-tool-actions">
+                <button type="button"
+                        class="se-btn se-btn-primary se-btn-sm"
+                        data-open-drawio="{{ d.key }}"
+                        data-diagram-title="{{ d.title }}">
+                    Edit in Draw.io
+                </button>
+                <a href="{{ url_for('se_hub.drawio_download', filename=d.filename) }}"
+                   class="se-btn se-btn-secondary se-btn-sm">
+                    Download .drawio
+                </a>
+                {% if d.has_svg %}
+                <a href="{{ url_for('se_hub.drawio_download', filename=d.key + '.svg') }}"
+                   class="se-btn se-btn-secondary se-btn-sm">
+                    Download SVG
+                </a>
+                {% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    </section>
+
+    <!-- UPLOAD EXPORTED DIAGRAM & STORED FILES -->
+    <div class="se-two-col">
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">Save Exported Diagram to Project</div>
+                    <div class="se-card-subtitle">
+                        Export a diagram from diagrams.net (.drawio, .xml, .svg, or .png) and store it directly in <code>diagrams/</code>.
+                    </div>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ url_for('se_hub.drawio_upload') }}" enctype="multipart/form-data" class="se-form-grid">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="se-field full">
+                    <label for="diagram_file">Select Exported Diagram File (.drawio, .svg, .png)</label>
+                    <input type="file" id="diagram_file" name="diagram_file" accept=".drawio,.xml,.svg,.png" required>
+                </div>
+                <div class="se-field full">
+                    <button type="submit" class="se-btn se-btn-primary" data-loading-text="Saving...">
+                        Save to diagrams/ Folder
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">Saved Files in diagrams/</div>
+                    <div class="se-card-subtitle">All persisted architecture and UML diagram files managed by ProctorSecure.</div>
+                </div>
+            </div>
+            <div class="se-table-wrap">
+                <table class="se-table" style="min-width:340px;">
+                    <thead><tr><th>Filename</th><th>Size</th><th>Action</th></tr></thead>
+                    <tbody>
+                        {% for d in diagrams %}
+                        <tr>
+                            <td><code>{{ d.filename }}</code></td>
+                            <td>{{ d.size_bytes }} bytes</td>
+                            <td>
+                                <a href="{{ url_for('se_hub.drawio_download', filename=d.filename) }}" class="se-btn se-btn-secondary se-btn-sm">Download</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% for f in extra_files %}
+                        <tr>
+                            <td><code>{{ f.name }}</code></td>
+                            <td>{{ f.size_bytes }} bytes</td>
+                            <td>
+                                <a href="{{ url_for('se_hub.drawio_download', filename=f.name) }}" class="se-btn se-btn-secondary se-btn-sm">Download</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+</div>
+
+<!-- EMBEDDED DIAGRAMS.NET EDITOR MODAL -->
+<div id="drawioEditorModal" class="se-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="drawioEditorTitle">
+    <div class="se-modal-frame">
+        <div class="se-modal-bar">
+            <div>
+                <strong id="drawioEditorTitle" style="color:#163d61;">Draw.io Editor</strong>
+                <div id="drawioEditorStatus" style="font-size:12px; color:#57738e;">Initializing...</div>
+            </div>
+            <button type="button" id="closeDrawioModal" class="se-btn se-btn-secondary se-btn-sm">Close Editor</button>
+        </div>
+        <iframe id="drawioEmbedFrame" class="se-drawio-iframe" title="diagrams.net Editor"></iframe>
+    </div>
+</div>
+{% endblock %}

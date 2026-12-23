@@ -1,0 +1,328 @@
+{% extends "base.html" %}
+
+{% block title %}Jira Project Management | ProctorSecure{% endblock %}
+{% block heading %}Jira Project Management{% endblock %}
+
+{% block content %}
+<div class="se-container">
+
+    <section class="se-hero">
+        <div>
+            <div class="se-hero-eyebrow">CSA10 Unit 1 — Agile &amp; Scrum Project Management</div>
+            <h2>Jira Cloud Integration</h2>
+            <p>
+                Synchronize ProctorSecure development tasks, sprint backlog items, and issue statuses directly
+                with Jira Cloud using the Jira REST API v3.
+            </p>
+        </div>
+        <div class="se-hero-actions">
+            <a href="{{ url_for('se_hub.hub_home') }}" class="se-btn se-btn-secondary">Back to SE Hub</a>
+            <a href="{{ url_for('se_hub.integration_settings') }}#jira" class="se-btn se-btn-primary">Jira Settings</a>
+        </div>
+    </section>
+
+    {% if not jira.configured or not jira.connected %}
+    <!-- CONNECTION SETUP SCREEN -->
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div>
+                <div class="se-card-title">
+                    {% if jira.configured %}Jira Connection Failed{% else %}Connect Jira Cloud{% endif %}
+                </div>
+                <div class="se-card-subtitle">
+                    Configure real Jira Cloud credentials to load project boards and issues. No synthetic data is shown.
+                </div>
+            </div>
+            {% if jira.configured %}
+                <span class="se-badge se-badge-error"><span class="se-badge-dot"></span> Connection Failed</span>
+            {% else %}
+                <span class="se-badge se-badge-neutral"><span class="se-badge-dot"></span> Not Connected</span>
+            {% endif %}
+        </div>
+
+        {% if jira.error %}
+            <div class="se-alert se-alert-error" style="margin-bottom: 16px;">{{ jira.error }}</div>
+        {% endif %}
+
+        <div class="se-two-col">
+            <div class="se-alert se-alert-info" style="line-height: 1.75; font-weight: 500;">
+                <strong>How to connect Jira Cloud:</strong><br>
+                1. Open <strong>id.atlassian.com/manage-profile/security/api-tokens</strong> and create an API token.<br>
+                2. Note your Jira Cloud site URL (e.g. <code>https://your-team.atlassian.net</code>) and Project Key (e.g. <code>PROJ</code>).<br>
+                3. Enter those details in Integration Settings or use the secure setup form on the right.<br>
+                4. Tokens are stored strictly server-side in <code>.env</code> and never exposed to browsers.
+            </div>
+
+            <form method="POST" action="{{ url_for('se_hub.integration_settings_save') }}" class="se-form-grid">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="provider" value="jira">
+
+                <div class="se-field full">
+                    <label for="setup_jira_url">Jira Cloud URL</label>
+                    <input type="url" id="setup_jira_url" name="jira_base_url"
+                           value="{{ jira.config.base_url }}"
+                           placeholder="https://your-domain.atlassian.net" required>
+                </div>
+
+                <div class="se-field">
+                    <label for="setup_jira_email">Jira Account Email</label>
+                    <input type="email" id="setup_jira_email" name="jira_email"
+                           value="{{ jira.config.email }}"
+                           placeholder="you@example.com" required>
+                </div>
+
+                <div class="se-field">
+                    <label for="setup_jira_key">Jira Project Key</label>
+                    <input type="text" id="setup_jira_key" name="jira_project_key"
+                           value="{{ jira.config.project_key }}"
+                           placeholder="PROJ" required>
+                </div>
+
+                <div class="se-field full">
+                    <label for="setup_jira_token">Jira API Token</label>
+                    <input type="password" id="setup_jira_token" name="jira_api_token"
+                           autocomplete="new-password"
+                           placeholder="{% if jira.config.has_token %}Token configured — leave blank to keep existing{% else %}Paste Jira API token{% endif %}">
+                </div>
+
+                <div class="se-field full">
+                    <button type="submit" class="se-btn se-btn-primary" data-loading-text="Connecting to Jira...">
+                        Connect Jira Project
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    {% else %}
+    <!-- LIVE JIRA PROJECT DASHBOARD -->
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div>
+                <div class="se-card-title">{{ jira.project.name }} ({{ jira.project.key }})</div>
+                <div class="se-card-subtitle">
+                    Project Lead: {{ jira.project.lead }} &bull; Connected to {{ jira.config.base_url }}
+                </div>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                <span class="se-badge se-badge-connected"><span class="se-badge-dot"></span> Connected</span>
+                <a href="{{ jira.project.url }}" target="_blank" rel="noopener noreferrer" class="se-btn se-btn-secondary se-btn-sm">
+                    Open Board in Jira
+                </a>
+            </div>
+        </div>
+
+        <div class="se-stats-grid">
+            <div class="se-stat-box">
+                <div class="se-stat-label">Total Tasks</div>
+                <div class="se-stat-value">{{ jira.counts.total }}</div>
+                <div class="se-stat-meta">All synchronized issues</div>
+            </div>
+            <div class="se-stat-box">
+                <div class="se-stat-label">To Do</div>
+                <div class="se-stat-value">{{ jira.counts.todo }}</div>
+                <div class="se-stat-meta">Backlog &amp; pending</div>
+            </div>
+            <div class="se-stat-box">
+                <div class="se-stat-label">In Progress</div>
+                <div class="se-stat-value">{{ jira.counts.in_progress }}</div>
+                <div class="se-stat-meta">Active development</div>
+            </div>
+            <div class="se-stat-box">
+                <div class="se-stat-label">Done</div>
+                <div class="se-stat-value">{{ jira.counts.done }}</div>
+                <div class="se-stat-meta">Completed tasks</div>
+            </div>
+        </div>
+    </section>
+
+    <div class="se-two-col">
+        <!-- CREATE CUSTOM ISSUE -->
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">Create Jira Issue</div>
+                    <div class="se-card-subtitle">Submit a new task, story, or bug directly to {{ jira.project.key }}.</div>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ url_for('se_hub.jira_create_issue') }}" class="se-form-grid">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                <div class="se-field full">
+                    <label for="issue_summary">Issue Title</label>
+                    <input type="text" id="issue_summary" name="summary" maxlength="250"
+                           placeholder="Example: Add student exam timer warning" required>
+                </div>
+
+                <div class="se-field">
+                    <label for="issue_type">Issue Type</label>
+                    <select id="issue_type" name="issue_type">
+                        {% for t in jira.issue_types %}
+                        <option value="{{ t }}">{{ t }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="se-field">
+                    <label for="issue_priority">Priority</label>
+                    <select id="issue_priority" name="priority">
+                        {% for p in jira.priorities %}
+                        <option value="{{ p }}" {% if p == 'Medium' %}selected{% endif %}>{{ p }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                {% if jira.assignable_users %}
+                <div class="se-field full">
+                    <label for="issue_assignee">Assignee (Optional)</label>
+                    <select id="issue_assignee" name="assignee">
+                        <option value="">Unassigned</option>
+                        {% for u in jira.assignable_users %}
+                        <option value="{{ u.accountId }}">{{ u.displayName }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+
+                <div class="se-field full">
+                    <label for="issue_description">Description</label>
+                    <textarea id="issue_description" name="description"
+                              placeholder="Describe acceptance criteria and implementation details..."></textarea>
+                </div>
+
+                <div class="se-field full">
+                    <button type="submit" class="se-btn se-btn-primary" data-loading-text="Creating Issue...">
+                        Create Issue in Jira
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- SEED PROCTORSECURE DEVELOPMENT TASKS -->
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">ProctorSecure Development Tasks</div>
+                    <div class="se-card-subtitle">Create standard ProctorSecure engineering backlog tasks in Jira via REST API.</div>
+                </div>
+                <div style="display:flex; gap:6px;">
+                    <button type="button" class="se-btn se-btn-secondary se-btn-sm" data-toggle-tasks="all">Select All</button>
+                    <button type="button" class="se-btn se-btn-secondary se-btn-sm" data-toggle-tasks="none">Clear</button>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ url_for('se_hub.jira_create_preset_tasks') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="se-checklist-grid" style="margin-bottom: 14px;">
+                    {% for task in jira.predefined_tasks %}
+                    <label class="se-check-item">
+                        <input type="checkbox" name="task_titles" value="{{ task.title }}">
+                        <span>
+                            <strong>{{ task.title }}</strong><br>
+                            <small style="color:#6b839b;">{{ task.issue_type }} &bull; {{ task.priority }}</small>
+                        </span>
+                    </label>
+                    {% endfor %}
+                </div>
+                <button type="submit" class="se-btn se-btn-success" data-loading-text="Creating Selected Tasks...">
+                    Create Selected Tasks in Jira
+                </button>
+            </form>
+        </section>
+    </div>
+
+    <!-- LIVE JIRA ISSUES TABLE -->
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div>
+                <div class="se-card-title">Jira Issues ({{ jira.issues|length }})</div>
+                <div class="se-card-subtitle">Live issues fetched from {{ jira.project.key }}, ordered by most recently updated.</div>
+            </div>
+        </div>
+
+        {% if jira.issues %}
+        <div class="se-table-wrap">
+            <table class="se-table">
+                <thead>
+                    <tr>
+                        <th>Key</th>
+                        <th>Title</th>
+                        <th>Type</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Assignee</th>
+                        <th>Updated</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for issue in jira.issues %}
+                    <tr>
+                        <td><strong>{{ issue.key }}</strong></td>
+                        <td>{{ issue.summary }}</td>
+                        <td>{{ issue.issue_type }}</td>
+                        <td>{{ issue.priority }}</td>
+                        <td>
+                            {% if issue.status_category == 'done' %}
+                                <span class="se-badge se-badge-connected">{{ issue.status }}</span>
+                            {% elif issue.status_category == 'indeterminate' %}
+                                <span class="se-badge se-badge-warn">{{ issue.status }}</span>
+                            {% else %}
+                                <span class="se-badge se-badge-neutral">{{ issue.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ issue.assignee }}</td>
+                        <td>{{ issue.updated }}</td>
+                        <td>
+                            <a href="{{ issue.browse_url }}" target="_blank" rel="noopener noreferrer"
+                               class="se-btn se-btn-secondary se-btn-sm">
+                                Open in Jira
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="font-size:13px; color:#738ba3;">
+            No issues found in project {{ jira.project.key }} yet. Create an issue or seed the ProctorSecure tasks above.
+        </p>
+        {% endif %}
+    </section>
+
+    <!-- RECENT JIRA ACTIVITIES -->
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div>
+                <div class="se-card-title">Recent Jira Activities</div>
+                <div class="se-card-subtitle">Recent integration operations logged by ProctorSecure.</div>
+            </div>
+        </div>
+        {% if recent_logs %}
+        <div class="se-table-wrap">
+            <table class="se-table">
+                <thead>
+                    <tr><th>Action</th><th>Status</th><th>Details</th><th>Timestamp</th></tr>
+                </thead>
+                <tbody>
+                    {% for log in recent_logs %}
+                    <tr>
+                        <td>{{ log.action }}</td>
+                        <td>{{ log.status }}</td>
+                        <td>{{ log.details }}</td>
+                        <td>{{ log.created_at }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="font-size:13px; color:#738ba3;">No recent Jira actions logged yet.</p>
+        {% endif %}
+    </section>
+    {% endif %}
+
+</div>
+{% endblock %}

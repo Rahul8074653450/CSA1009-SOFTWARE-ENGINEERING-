@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Enrolled Students | ProctorSecure{% endblock %}
+{% block breadcrumb %}Examinations / Roster{% endblock %}
+{% block heading %}Registered Students — {{ examination['exam_name'] }}{% endblock %}
+
+{% block content %}
+<div class="se-container">
+
+    <section class="se-hero">
+        <div>
+            <div class="se-hero-eyebrow">Examination Roster Management</div>
+            <h2>{{ examination['exam_name'] }} ({{ examination['subject'] }})</h2>
+            <p>Add students to this examination and view registered candidates.</p>
+        </div>
+        <div class="se-hero-actions">
+            <a href="{{ url_for('examination_management') }}" class="se-btn se-btn-secondary">Back to Examinations</a>
+        </div>
+    </section>
+
+    <div class="se-two-col">
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">Add Students to Examination</div>
+                    <div class="se-card-subtitle">Select registered students to enroll them in this exam.</div>
+                </div>
+            </div>
+            {% if available %}
+            <form method="POST" class="se-form-grid">
+                <input type="hidden" name="action" value="enroll">
+                <div class="se-field full">
+                    <div class="se-checklist-grid">
+                        {% for s in available %}
+                        <label class="se-check-item">
+                            <input type="checkbox" name="student_ids" value="{{ s.id }}">
+                            <span><strong>{{ s.full_name }}</strong><br><small>{{ s.registration_number }}</small></span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="se-field full">
+                    <button type="submit" class="se-btn se-btn-primary">Enroll Selected Students</button>
+                </div>
+            </form>
+            {% else %}
+            <p style="font-size:13px; color:#738ba3;">All registered students are already enrolled in this examination.</p>
+            {% endif %}
+        </section>
+
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">Enrolled Students ({{ enrolled|length }})</div>
+                    <div class="se-card-subtitle">Students registered for {{ examination['exam_name'] }}.</div>
+                </div>
+            </div>
+            {% if enrolled %}
+            <div class="se-table-wrap">
+                <table class="se-table" style="min-width:380px;">
+                    <thead><tr><th>Reg No</th><th>Name</th><th>Department</th><th>Action</th></tr></thead>
+                    <tbody>
+                        {% for s in enrolled %}
+                        <tr>
+                            <td><code>{{ s.registration_number }}</code></td>
+                            <td><strong>{{ s.full_name }}</strong></td>
+                            <td>{{ s.department }}</td>
+                            <td>
+                                <form method="POST" style="margin:0;">
+                                    <input type="hidden" name="action" value="remove">
+                                    <input type="hidden" name="student_user_id" value="{{ s.id }}">
+                                    <button type="submit" class="se-btn se-btn-sm" style="background:#ffe3e3; color:#b42323;">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p style="font-size:13px; color:#738ba3;">No students enrolled yet.</p>
+            {% endif %}
+        </section>
+    </div>
+
+</div>
+{% endblock %}

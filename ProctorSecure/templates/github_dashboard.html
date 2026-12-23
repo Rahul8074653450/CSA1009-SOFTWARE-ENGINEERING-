@@ -1,0 +1,342 @@
+{% extends "base.html" %}
+
+{% block title %}GitHub Version Control | ProctorSecure{% endblock %}
+{% block breadcrumb %}GitHub Integration{% endblock %}
+{% block heading %}GitHub Integration &amp; Submission Versioning{% endblock %}
+
+{% block content %}
+<div class="se-container">
+
+    <section class="se-hero">
+        <div>
+            <div class="se-hero-eyebrow">Module 2 — Version Control &amp; Student Code Versioning</div>
+            <h2>GitHub Repository &amp; Submission Commits</h2>
+            <p>
+                Connect your GitHub repository securely in the backend to track ProctorSecure commits, branches,
+                and automated commits for student programming examination submissions under
+                <code>{{ github.config.submissions_path or 'ProctorSecure-Submissions' }}/</code>.
+            </p>
+        </div>
+        <div class="se-hero-actions">
+            <a href="{{ url_for('se_hub.submissions_dashboard') }}" class="se-btn se-btn-secondary">View Submissions</a>
+            {% if session.get('role') == 'admin' %}
+            <a href="{{ url_for('se_hub.system_settings') }}#github" class="se-btn se-btn-primary">GitHub Settings</a>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- STUDENT PROGRAMMING SUBMISSION COMMITS (FROM SQLITE) -->
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div>
+                <div class="se-card-title">Programming Submission Commits ({{ submission_commits|length }})</div>
+                <div class="se-card-subtitle">Verified GitHub commits created when students submit programming examinations.</div>
+            </div>
+        </div>
+        {% if submission_commits %}
+        <div class="se-table-wrap">
+            <table class="se-table">
+                <thead><tr><th>Student</th><th>Exam</th><th>File Path</th><th>Commit</th><th>Time</th><th>Action</th></tr></thead>
+                <tbody>
+                    {% for sc in submission_commits %}
+                    <tr>
+                        <td><strong>{{ sc.student_name or sc.author_name }}</strong><br><small>{{ sc.registration_number }}</small></td>
+                        <td>{{ sc.exam_name }} ({{ sc.language }})</td>
+                        <td><code>{{ sc.file_path }}</code></td>
+                        <td><code>{{ sc.commit_sha[:7] }}</code></td>
+                        <td>{{ sc.created_at }}</td>
+                        <td>
+                            {% if sc.commit_url %}
+                            <a href="{{ sc.commit_url }}" target="_blank" rel="noopener noreferrer" class="se-btn se-btn-secondary se-btn-sm">Open Commit</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="font-size:13px; color:#738ba3;">No GitHub submission commits recorded yet. Configure GitHub in Settings and submit a programming exam.</p>
+        {% endif %}
+    </section>
+
+    {% if not github.configured or not github.connected %}
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div>
+                <div class="se-card-title">
+                    {% if github.configured %}GitHub Connection Failed{% else %}Connect GitHub Repository{% endif %}
+                </div>
+                <div class="se-card-subtitle">
+                    Provide your repository owner, repository name, and Personal Access Token to view real repository data.
+                </div>
+            </div>
+            {% if github.configured %}
+                <span class="se-badge se-badge-error"><span class="se-badge-dot"></span> Connection Failed</span>
+            {% else %}
+                <span class="se-badge se-badge-neutral"><span class="se-badge-dot"></span> Not Connected</span>
+            {% endif %}
+        </div>
+
+        {% if github.error %}
+            <div class="se-alert se-alert-error" style="margin-bottom: 16px;">{{ github.error }}</div>
+        {% endif %}
+
+        <div class="se-two-col">
+            <div class="se-alert se-alert-info" style="line-height: 1.75; font-weight: 500;">
+                <strong>How to connect an existing ProctorSecure GitHub repository:</strong><br>
+                1. Go to GitHub &rarr; <strong>Settings &rarr; Developer settings &rarr; Personal access tokens</strong>.<br>
+                2. Generate a read-only token (<code>repo</code> for private repos, or <code>public_repo</code> / Contents + Metadata read).<br>
+                3. Enter the Repository Owner, Repository Name, and Token below.<br>
+                4. ProctorSecure only performs read-only API requests and never overwrites repository content.
+            </div>
+
+            <form method="POST" action="{{ url_for('se_hub.integration_settings_save') }}" class="se-form-grid">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="provider" value="github">
+
+                <div class="se-field">
+                    <label for="setup_gh_user">GitHub Username</label>
+                    <input type="text" id="setup_gh_user" name="github_username"
+                           value="{{ github.config.username }}" placeholder="your-username">
+                </div>
+
+                <div class="se-field">
+                    <label for="setup_gh_owner">Repository Owner</label>
+                    <input type="text" id="setup_gh_owner" name="github_owner"
+                           value="{{ github.config.owner }}" placeholder="owner-or-org" required>
+                </div>
+
+                <div class="se-field full">
+                    <label for="setup_gh_repo">Repository Name</label>
+                    <input type="text" id="setup_gh_repo" name="github_repo"
+                           value="{{ github.config.repo }}" placeholder="ProctorSecure" required>
+                </div>
+
+                <div class="se-field full">
+                    <label for="setup_gh_token">Personal Access Token</label>
+                    <input type="password" id="setup_gh_token" name="github_token"
+                           autocomplete="new-password"
+                           placeholder="{% if github.config.has_token %}Token configured — leave blank to keep existing{% else %}Paste GitHub PAT{% endif %}">
+                </div>
+
+                <div class="se-field full">
+                    <button type="submit" class="se-btn se-btn-primary" data-loading-text="Connecting...">
+                        Connect GitHub Repository
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    {% else %}
+    <!-- REPOSITORY OVERVIEW -->
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div>
+                <div class="se-card-title">{{ github.repository.full_name }}</div>
+                <div class="se-card-subtitle">{{ github.repository.description }}</div>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                <span class="se-badge se-badge-connected"><span class="se-badge-dot"></span> {{ github.repository.visibility }}</span>
+                <span class="se-badge se-badge-neutral">Branch: {{ github.repository.default_branch }}</span>
+                <a href="{{ github.repository.html_url }}" target="_blank" rel="noopener noreferrer"
+                   class="se-btn se-btn-primary se-btn-sm">
+                    Open in GitHub
+                </a>
+            </div>
+        </div>
+
+        <div class="se-stats-grid">
+            <div class="se-stat-box">
+                <div class="se-stat-label">Total Commits</div>
+                <div class="se-stat-value">{{ github.repository.commit_count }}</div>
+                <div class="se-stat-meta">On default branch</div>
+            </div>
+            <div class="se-stat-box">
+                <div class="se-stat-label">Branches</div>
+                <div class="se-stat-value">{{ github.repository.branch_count }}</div>
+                <div class="se-stat-meta">Active repository branches</div>
+            </div>
+            <div class="se-stat-box">
+                <div class="se-stat-label">Open Issues</div>
+                <div class="se-stat-value">{{ github.repository.open_issues_count }}</div>
+                <div class="se-stat-meta">Tracked GitHub issues</div>
+            </div>
+            <div class="se-stat-box">
+                <div class="se-stat-label">Last Updated</div>
+                <div class="se-stat-value" style="font-size:17px; margin-top:12px;">{{ github.repository.updated_at or 'N/A' }}</div>
+                <div class="se-stat-meta">Latest push timestamp</div>
+            </div>
+        </div>
+    </section>
+
+    <div class="se-two-col">
+        <!-- SOURCE CODE BROWSER -->
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">Source Code Files</div>
+                    <div class="se-card-subtitle">
+                        Path: <code>/{{ github.current_path }}</code>
+                    </div>
+                </div>
+                {% if github.current_path %}
+                {% set parent_parts = github.current_path.split('/')[:-1] %}
+                <a href="{{ url_for('se_hub.github_dashboard', path='/'.join(parent_parts)) }}"
+                   class="se-btn se-btn-secondary se-btn-sm">
+                    Up One Folder
+                </a>
+                {% endif %}
+            </div>
+
+            {% if github.contents_error %}
+                <div class="se-alert se-alert-error">{{ github.contents_error }}</div>
+            {% elif github.files %}
+            <div class="se-table-wrap">
+                <table class="se-table" style="min-width:380px;">
+                    <thead>
+                        <tr><th>Name</th><th>Type</th><th>Size</th><th>Link</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for f in github.files %}
+                        <tr>
+                            <td>
+                                {% if f.type == 'dir' %}
+                                    <a href="{{ url_for('se_hub.github_dashboard', path=f.path) }}" style="font-weight:700; color:#1475be; text-decoration:none;">
+                                        📁 {{ f.name }}
+                                    </a>
+                                {% else %}
+                                    📄 {{ f.name }}
+                                {% endif %}
+                            </td>
+                            <td>{{ f.type }}</td>
+                            <td>{% if f.type == 'file' %}{{ f.size }} B{% else %}—{% endif %}</td>
+                            <td>
+                                <a href="{{ f.url }}" target="_blank" rel="noopener noreferrer" class="se-btn se-btn-secondary se-btn-sm">
+                                    View
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+                <p style="font-size:13px; color:#738ba3;">No files found in this directory.</p>
+            {% endif %}
+        </section>
+
+        <!-- BRANCHES & OPEN ISSUES -->
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">Branches &amp; Open Issues</div>
+                    <div class="se-card-subtitle">Live branch pointers and open issue tracker from GitHub.</div>
+                </div>
+            </div>
+
+            <h4 style="font-size:13px; color:#2b4f70; margin-bottom:10px;">Branches ({{ github.branches|length }})</h4>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px;">
+                {% for b in github.branches %}
+                <span class="se-badge se-badge-neutral">
+                    {{ b.name }} ({{ b.sha }}){% if b.protected %} 🔒{% endif %}
+                </span>
+                {% else %}
+                <span style="font-size:13px; color:#738ba3;">No branches found.</span>
+                {% endfor %}
+            </div>
+
+            <h4 style="font-size:13px; color:#2b4f70; margin-bottom:10px;">Open Issues ({{ github.issues|length }})</h4>
+            {% if github.issues %}
+            <div class="se-table-wrap">
+                <table class="se-table" style="min-width:340px;">
+                    <thead><tr><th>#</th><th>Title</th><th>Opened</th></tr></thead>
+                    <tbody>
+                        {% for iss in github.issues %}
+                        <tr>
+                            <td>#{{ iss.number }}</td>
+                            <td>
+                                <a href="{{ iss.url }}" target="_blank" rel="noopener noreferrer" style="color:#1475be; font-weight:600;">
+                                    {{ iss.title }}
+                                </a>
+                            </td>
+                            <td>{{ iss.created_at }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p style="font-size:13px; color:#738ba3;">No open issues in this repository.</p>
+            {% endif %}
+        </section>
+    </div>
+
+    <!-- RECENT COMMITS -->
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div>
+                <div class="se-card-title">Recent Commit History</div>
+                <div class="se-card-subtitle">Latest commits fetched directly from {{ github.repository.full_name }}.</div>
+            </div>
+        </div>
+
+        {% if github.commits %}
+        <div class="se-table-wrap">
+            <table class="se-table">
+                <thead>
+                    <tr><th>Commit</th><th>Message</th><th>Author</th><th>Date</th><th>Link</th></tr>
+                </thead>
+                <tbody>
+                    {% for c in github.commits %}
+                    <tr>
+                        <td><code>{{ c.sha }}</code></td>
+                        <td>{{ c.message }}</td>
+                        <td>{{ c.author }}</td>
+                        <td>{{ c.date }}</td>
+                        <td>
+                            <a href="{{ c.url }}" target="_blank" rel="noopener noreferrer" class="se-btn se-btn-secondary se-btn-sm">
+                                View Commit
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="font-size:13px; color:#738ba3;">No commits returned for this repository.</p>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    <!-- VERSION CONTROL DEMONSTRATION (ALWAYS AVAILABLE) -->
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div>
+                <div class="se-card-title">Version Control Demonstration (Git Workflow)</div>
+                <div class="se-card-subtitle">
+                    Practical CSA10 Unit 3 demonstration covering initialization, staging, committing, branching, pushing, pulling, and history.
+                </div>
+            </div>
+        </div>
+
+        <div style="display:grid; gap:12px;">
+            {% for item in github.git_commands %}
+            <div style="border:1px solid #deedf9; border-radius:14px; padding:14px; background:rgba(255,255,255,0.72);">
+                <div style="font-size:14px; font-weight:700; color:#193f63; margin-bottom:4px;">{{ item.title }}</div>
+                <div style="font-size:12px; color:#6c849b; margin-bottom:10px;">{{ item.purpose }}</div>
+                <div class="se-cmd-block">
+                    <code>{{ item.command }}</code>
+                    <button type="button" class="se-btn se-btn-secondary se-btn-sm" data-copy-text="{{ item.command }}">
+                        Copy Command
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+</div>
+{% endblock %}

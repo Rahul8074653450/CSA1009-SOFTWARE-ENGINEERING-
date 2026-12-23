@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Faculty Dashboard | ProctorSecure{% endblock %}
+{% block breadcrumb %}Faculty Control Panel{% endblock %}
+{% block heading %}Faculty Dashboard{% endblock %}
+
+{% block content %}
+<div class="se-container">
+
+    <section class="se-hero">
+        <div>
+            <div class="se-hero-eyebrow">Faculty Examination &amp; Evaluation Workspace</div>
+            <h2>Welcome, {{ session.get('full_name') or 'Faculty' }}</h2>
+            <p>
+                Manage MCQ &amp; Programming examinations, review student code &amp; GitHub versions, monitor live
+                webcam surveillance, track project tasks, and export verified grade reports.
+            </p>
+        </div>
+        <div class="se-hero-actions">
+            <a href="{{ url_for('examination_management') }}" class="se-btn se-btn-primary">Manage Examinations</a>
+            <a href="{{ url_for('se_hub.submissions_dashboard') }}" class="se-btn se-btn-secondary">Review Submissions</a>
+        </div>
+    </section>
+
+    <section class="se-stats-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+        <div class="se-stat-box">
+            <div class="se-stat-label">Total Students</div>
+            <div class="se-stat-value">{{ total_students }}</div>
+            <div class="se-stat-meta">Registered students</div>
+        </div>
+        <div class="se-stat-box">
+            <div class="se-stat-label">Total Examinations</div>
+            <div class="se-stat-value">{{ total_examinations }}</div>
+            <div class="se-stat-meta">{{ active_examinations }} active &bull; {{ completed_examinations }} completed</div>
+        </div>
+        <div class="se-stat-box">
+            <div class="se-stat-label">Active Examinations</div>
+            <div class="se-stat-value" style="color:#1678c8;">{{ active_examinations }}</div>
+            <div class="se-stat-meta">Open for student attempts</div>
+        </div>
+        <div class="se-stat-box">
+            <div class="se-stat-label">Completed Examinations</div>
+            <div class="se-stat-value" style="color:#0f7e52;">{{ completed_examinations }}</div>
+            <div class="se-stat-meta">Archived &amp; graded</div>
+        </div>
+        <div class="se-stat-box">
+            <div class="se-stat-label">Total Submissions</div>
+            <div class="se-stat-value">{{ total_submissions }}</div>
+            <div class="se-stat-meta">All exam submissions</div>
+        </div>
+        <div class="se-stat-box">
+            <div class="se-stat-label">Programming Submissions</div>
+            <div class="se-stat-value">{{ programming_submissions }}</div>
+            <div class="se-stat-meta">Code + test results</div>
+        </div>
+        <div class="se-stat-box">
+            <div class="se-stat-label">Pending Evaluations</div>
+            <div class="se-stat-value" style="color:#b96209;">{{ pending_evaluations }}</div>
+            <div class="se-stat-meta">Require faculty review</div>
+        </div>
+        <div class="se-stat-box">
+            <div class="se-stat-label">Average Marks</div>
+            <div class="se-stat-value">{{ avg_marks }}%</div>
+            <div class="se-stat-meta">Across evaluated results</div>
+        </div>
+    </section>
+
+    <div class="se-two-col">
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">Pending Programming Evaluations</div>
+                    <div class="se-card-subtitle">Review code, test case output, and GitHub commit references.</div>
+                </div>
+                <a href="{{ url_for('se_hub.submissions_dashboard') }}" class="se-btn se-btn-secondary se-btn-sm">All Submissions</a>
+            </div>
+            {% if pending_queue %}
+            <div class="se-table-wrap">
+                <table class="se-table" style="min-width:420px;">
+                    <thead><tr><th>Student</th><th>Question</th><th>Tests</th><th>Action</th></tr></thead>
+                    <tbody>
+                        {% for item in pending_queue %}
+                        <tr>
+                            <td><strong>{{ item.student_name }}</strong><br><small>{{ item.registration_number }}</small></td>
+                            <td>{{ item.question_title }}<br><small>{{ item.language|upper }}</small></td>
+                            <td>{{ item.test_passed }}/{{ item.test_total }}</td>
+                            <td>
+                                <a href="{{ url_for('se_hub.programming_submission_detail', submission_id=item.id) }}" class="se-btn se-btn-primary se-btn-sm">
+                                    Evaluate
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p style="font-size:13px; color:#738ba3;">All programming submissions have been evaluated.</p>
+            {% endif %}
+        </section>
+
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">Recent Examination Activities</div>
+                    <div class="se-card-subtitle">Latest faculty and student actions across ProctorSecure.</div>
+                </div>
+            </div>
+            {% if recent_activities %}
+            <div class="se-table-wrap">
+                <table class="se-table" style="min-width:420px;">
+                    <thead><tr><th>User</th><th>Module</th><th>Action</th><th>Time</th></tr></thead>
+                    <tbody>
+                        {% for act in recent_activities %}
+                        <tr>
+                            <td><strong>{{ act.actor_username }}</strong></td>
+                            <td>{{ act.module }}</td>
+                            <td>{{ act.action }}</td>
+                            <td><small>{{ act.created_at }}</small></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p style="font-size:13px; color:#738ba3;">No recent activities recorded.</p>
+            {% endif %}
+        </section>
+    </div>
+
+</div>
+{% endblock %}

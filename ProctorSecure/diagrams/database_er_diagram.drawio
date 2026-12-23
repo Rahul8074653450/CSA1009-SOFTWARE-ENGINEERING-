@@ -1,0 +1,48 @@
+<mxfile host="app.diagrams.net" modified="2026-11-26T00:00:00.000Z" agent="ProctorSecure-SE-Hub" version="24.7.17">
+  <diagram name="Database ER Diagram" id="database_er_diagram">
+    <mxGraphModel dx="1100" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="users" value="users
+- id (PK)
+- username
+- password_hash
+- role
+- full_name" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7f5ff;strokeColor=#1678c8;fontColor=#173b60;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="60" y="60" width="200" height="130" as="geometry"/></mxCell>
+        <mxCell id="exams" value="examinations
+- id (PK)
+- exam_name
+- subject
+- exam_date
+- status" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7f5ff;strokeColor=#1678c8;fontColor=#173b60;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="330" y="60" width="210" height="130" as="geometry"/></mxCell>
+        <mxCell id="links" value="exam_links
+- id (PK)
+- exam_id (FK)
+- token" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7f5ff;strokeColor=#1678c8;fontColor=#173b60;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="640" y="60" width="200" height="100" as="geometry"/></mxCell>
+        <mxCell id="questions" value="exam_questions
+- id (PK)
+- exam_id (FK)
+- question_text
+- correct_option
+- marks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7f5ff;strokeColor=#1678c8;fontColor=#173b60;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="180" y="270" width="220" height="140" as="geometry"/></mxCell>
+        <mxCell id="submissions" value="exam_submissions
+- id (PK)
+- exam_id (FK)
+- student_name
+- registration_number
+- marks_obtained" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7f5ff;strokeColor=#1678c8;fontColor=#173b60;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="490" y="270" width="230" height="140" as="geometry"/></mxCell>
+        <mxCell id="answers" value="exam_answers
+- id (PK)
+- submission_id (FK)
+- question_id (FK)
+- selected_option" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7f5ff;strokeColor=#1678c8;fontColor=#173b60;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="330" y="470" width="230" height="120" as="geometry"/></mxCell>
+        <mxCell id="er1" value="1:1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1678c8;" edge="1" parent="1" source="exams" target="links"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="er2" value="1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1678c8;" edge="1" parent="1" source="exams" target="questions"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="er3" value="1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1678c8;" edge="1" parent="1" source="exams" target="submissions"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="er4" value="1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1678c8;" edge="1" parent="1" source="submissions" target="answers"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="er5" value="1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1678c8;" edge="1" parent="1" source="questions" target="answers"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

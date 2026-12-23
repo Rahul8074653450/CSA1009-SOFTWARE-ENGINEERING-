@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Software Engineering Hub | ProctorSecure{% endblock %}
+{% block heading %}Software Engineering Integration Hub{% endblock %}
+
+{% block content %}
+<div class="se-container">
+
+    <section class="se-hero">
+        <div>
+            <div class="se-hero-eyebrow">CSA10 Software Engineering Integration Platform</div>
+            <h2>Software Engineering Integration Hub</h2>
+            <p>
+                Connect and demonstrate real-world Software Engineering lifecycle tools directly from
+                ProctorSecure: Jira Cloud Agile tracking, GitHub Version Control, Diagrams.net system design,
+                Docker containerization, and automated Python QA testing.
+            </p>
+        </div>
+        <div class="se-hero-actions">
+            <a href="{{ url_for('se_hub.concepts_demo') }}" class="se-btn se-btn-primary">
+                Faculty Demonstration Mode (CSA10)
+            </a>
+            <a href="{{ url_for('se_hub.integration_settings') }}" class="se-btn se-btn-secondary">
+                Integration Settings
+            </a>
+        </div>
+    </section>
+
+    <section class="se-hub-grid">
+        {% for card in cards %}
+        <article class="se-glass-card hoverable se-tool-card">
+            <div>
+                <div class="se-tool-top">
+                    <div class="se-tool-logo se-logo-{{ card.accent }}">
+                        {{ card.icon }}
+                    </div>
+
+                    {% if card.status in ('Connected', 'Ready') or 'Passed' in card.status %}
+                        <span class="se-badge se-badge-connected">
+                            <span class="se-badge-dot"></span> {{ card.status }}
+                        </span>
+                    {% elif card.status in ('Connection Failed',) %}
+                        <span class="se-badge se-badge-error">
+                            <span class="se-badge-dot"></span> {{ card.status }}
+                        </span>
+                    {% elif 'Untested' in card.status or 'Stopped' in card.status %}
+                        <span class="se-badge se-badge-warn">
+                            <span class="se-badge-dot"></span> {{ card.status }}
+                        </span>
+                    {% else %}
+                        <span class="se-badge se-badge-neutral">
+                            <span class="se-badge-dot"></span> {{ card.status }}
+                        </span>
+                    {% endif %}
+                </div>
+
+                <div class="se-tool-body" style="margin-top: 16px;">
+                    <h3>{{ card.name }}</h3>
+                    <p>{{ card.description }}</p>
+                </div>
+            </div>
+
+            <div class="se-tool-actions">
+                <a href="{{ card.dashboard_url }}" class="se-btn se-btn-primary se-btn-sm">
+                    Open Dashboard
+                </a>
+                <a href="{{ card.manage_url }}" class="se-btn se-btn-secondary se-btn-sm">
+                    Manage Integration
+                </a>
+            </div>
+        </article>
+        {% endfor %}
+
+        <!-- Faculty Demonstration Card -->
+        <article class="se-glass-card hoverable se-tool-card" style="background: linear-gradient(135deg, rgba(227,245,255,0.88), rgba(255,255,255,0.88));">
+            <div>
+                <div class="se-tool-top">
+                    <div class="se-tool-logo se-logo-blue">SE</div>
+                    <span class="se-badge se-badge-connected">
+                        <span class="se-badge-dot"></span> Units 1–6
+                    </span>
+                </div>
+                <div class="se-tool-body" style="margin-top: 16px;">
+                    <h3>Software Engineering Concepts Demo</h3>
+                    <p>
+                        Interactive CSA10 syllabus walkthrough mapping Agile, Requirements, UML, Git,
+                        Docker, Testing, Maintenance, and Ethics to live ProctorSecure modules.
+                    </p>
+                </div>
+            </div>
+            <div class="se-tool-actions">
+                <a href="{{ url_for('se_hub.concepts_demo') }}" class="se-btn se-btn-primary se-btn-sm">
+                    Open Syllabus Demo
+                </a>
+                <a href="{{ url_for('se_hub.integration_settings') }}" class="se-btn se-btn-secondary se-btn-sm">
+                    Configure Tools
+                </a>
+            </div>
+        </article>
+    </section>
+
+    <!-- Recent Integration Activity -->
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div>
+                <div class="se-card-title">Recent Integration Activity</div>
+                <div class="se-card-subtitle">
+                    Audit log of connection checks, Jira issue operations, diagram saves, and test executions (secrets redacted).
+                </div>
+            </div>
+        </div>
+
+        {% if recent_logs %}
+        <div class="se-table-wrap">
+            <table class="se-table">
+                <thead>
+                    <tr>
+                        <th>Tool</th>
+                        <th>Action</th>
+                        <th>Status</th>
+                        <th>Details</th>
+                        <th>Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in recent_logs %}
+                    <tr>
+                        <td><strong>{{ log.tool_name|upper }}</strong></td>
+                        <td>{{ log.action }}</td>
+                        <td>
+                            {% if log.status in ('Success', 'Connected', 'Passed') %}
+                                <span class="se-badge se-badge-connected">{{ log.status }}</span>
+                            {% elif 'Fail' in log.status or 'Error' in log.status %}
+                                <span class="se-badge se-badge-error">{{ log.status }}</span>
+                            {% else %}
+                                <span class="se-badge se-badge-neutral">{{ log.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ log.details }}</td>
+                        <td>{{ log.created_at }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="font-size:13px; color:#738ba3;">
+            No integration events recorded yet. Configure Jira or GitHub in Integration Settings or run the automated test suite.
+        </p>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}

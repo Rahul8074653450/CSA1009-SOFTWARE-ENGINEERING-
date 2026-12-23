@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ examination["exam_name"] }} - Examination Room | ProctorSecure</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:linear-gradient(135deg,#dff4ff,#f2f8ff);color:#173b60;min-height:100vh}
+.container{max-width:980px;margin:24px auto;padding:18px}
+.card{background:rgba(255,255,255,0.92);border:1px solid #fff;border-radius:18px;padding:24px;margin-bottom:18px;box-shadow:0 8px 26px rgba(32,102,168,0.08)}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+h1{color:#124d82;margin:0 0 6px;font-size:24px}
+.timer-pill{background:#e7f5ff;border:1px solid #9dd4fa;color:#0e5da0;padding:10px 18px;border-radius:12px;font-weight:800;font-size:17px}
+.timer-pill.urgent{background:#ffe5e5;border-color:#f5a6a6;color:#b42323}
+.nav-pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.q-pill{width:36px;height:36px;border-radius:9px;border:1px solid #c2e0f7;background:#f4faff;color:#174f82;font-weight:700;cursor:pointer}
+.q-pill.answered{background:#d9f8e8;border-color:#74d6a3;color:#0e6c44}
+.q-pill.current{background:#1982d8;border-color:#1982d8;color:#fff}
+.question{padding:18px 0;border-bottom:1px solid #e4eef7}
+.option{display:block;padding:11px 14px;margin:8px 0;background:#f5faff;border:1px solid #dcebf7;border-radius:10px;cursor:pointer}
+.option:hover{background:#e7f5ff}
+input[type=text]{width:100%;padding:12px;border:1px solid #c7dceb;border-radius:10px;font-size:14px}
+label.field{display:block;font-weight:700;margin:12px 0 6px;font-size:13px;color:#33577a}
+.btn{background:linear-gradient(120deg,#42b0f8,#1982d8);color:#fff;border:0;border-radius:10px;padding:12px 20px;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+.btn-secondary{background:#e8f4ff;color:#146bb0;border:1px solid #bde0fb}
+.alert{padding:12px 16px;border-radius:10px;background:#ffeded;color:#a12727;margin:12px 0;font-weight:600}
+.info-box{padding:14px;border-radius:12px;background:#eef8ff;border-left:4px solid #1982d8;font-size:13px;line-height:1.6;margin-top:12px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:650px){.grid-2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="card">
+    <div class="topbar">
+      <div>
+        <h1>{{ examination["exam_name"] }}</h1>
+        <div style="color:#5c7b96;font-size:14px;">
+          Subject: <strong>{{ examination["subject"] }}</strong> &bull;
+          Duration: <strong>{{ examination["duration"] }} min</strong> &bull;
+          Questions: <strong>{{ questions|length }}</strong>
+        </div>
+      </div>
+      <div id="examTimer" class="timer-pill" data-minutes="{{ examination['duration'] }}">
+        Time Left: {{ examination["duration"] }}:00
+      </div>
+    </div>
+
+    {% if examination["instructions"] %}
+    <div class="info-box">
+      <strong>Examination Instructions:</strong><br>
+      {{ examination["instructions"] }}
+    </div>
+    {% endif %}
+
+    {% if prog_questions %}
+    <div class="info-box" style="background:#ebfbf2;border-left-color:#159b68;">
+      <strong>Programming Section Included ({{ prog_questions|length }} question(s)):</strong>
+      After submitting your MCQ answers (or in a separate tab), open the
+      <a href="{{ url_for('se_hub.programming_take_exam', exam_id=examination['id']) }}" target="_blank" style="color:#0e6c44;font-weight:700;">
+        Integrated Code Editor &rarr;
+      </a>
+    </div>
+    {% endif %}
+
+    {% if questions %}
+    <div class="nav-pills" id="questionNavigator">
+      {% for q in questions %}
+      <button type="button" class="q-pill {% if loop.first %}current{% endif %}" data-jump="{{ loop.index0 }}">{{ loop.index }}</button>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <form method="POST" id="examForm">
+    <div class="card">
+      {% if error %}<div class="alert">{{ error }}</div>{% endif %}
+      <div class="grid-2">
+        <div>
+          <label class="field">Student Name</label>
+          <input type="text" name="student_name" id="student_name" value="{{ default_name or '' }}" maxlength="100" required>
+        </div>
+        <div>
+          <label class="field">Registration Number</label>
+          <input type="text" name="registration_number" id="registration_number" value="{{ default_reg or '' }}" maxlength="50" required>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="topbar" style="margin-bottom:10px;">
+        <h2 style="margin:0;color:#145b91;">Multiple Choice Questions</h2>
+        <div>
+          <button type="button" class="btn btn-secondary" id="saveProgressBtn">Save Answers Locally</button>
+          <span id="saveStatus" style="font-size:12px;color:#0e6c44;margin-left:8px;"></span>
+        </div>
+      </div>
+
+      {% for q in questions %}
+      <div class="question" data-q-index="{{ loop.index0 }}" id="q-block-{{ loop.index0 }}">
+        <h3>{{ loop.index }}. {{ q["question_text"] }} <small style="color:#657e96;">({{ q["marks"] }} mark(s))</small></h3>
+        {% for letter, option in [('A',q["option_a"]),('B',q["option_b"]),('C',q["option_c"]),('D',q["option_d"])] %}
+        <label class="option">
+          <input type="radio" class="mcq-radio" data-q-index="{{ loop.index0 }}" name="question_{{ q['id'] }}" value="{{ letter }}">
+          <strong>{{ letter }}.</strong> {{ option }}
+        </label>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p style="color:#5c7b96;">No MCQ questions in this examination.</p>
+      {% endfor %}
+
+      <div style="margin-top:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <span style="font-size:13px;color:#5c7b96;">Answers auto-save in your browser until submitted.</span>
+        <button class="btn" type="submit" onclick="return confirm('Are you sure you want to submit your examination?')">
+          Submit Examination
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+(function(){
+  const token = "{{ token or examination['id'] }}";
+  const storageKey = "ps_exam_draft_" + token;
+  const form = document.getElementById("examForm");
+  const timerEl = document.getElementById("examTimer");
+  const statusEl = document.getElementById("saveStatus");
+
+  // Restore saved answers
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+    Object.keys(saved).forEach(function(k){
+      const el = form.querySelector('input[name="' + k + '"][value="' + saved[k] + '"]');
+      if (el) el.checked = true;
+    });
+  } catch (e) {}
+
+  function refreshPills() {
+    document.querySelectorAll(".q-pill").forEach(function(pill){
+      const idx = pill.getAttribute("data-jump");
+      const block = document.getElementById("q-block-" + idx);
+      if (block && block.querySelector("input[type=radio]:checked")) {
+        pill.classList.add("answered");
+      }
+    });
+  }
+  refreshPills();
+
+  function saveDraft(showMsg) {
+    const data = {};
+    form.querySelectorAll("input[type=radio]:checked").forEach(function(r){
+      data[r.name] = r.value;
+    });
+    localStorage.setItem(storageKey, JSON.stringify(data));
+    refreshPills();
+    if (showMsg && statusEl) {
+      statusEl.textContent = "Answers saved!";
+      setTimeout(function(){ statusEl.textContent = ""; }, 2000);
+    }
+  }
+
+  form.addEventListener("change", function(){ saveDraft(false); });
+  const saveBtn = document.getElementById("saveProgressBtn");
+  if (saveBtn) saveBtn.addEventListener("click", function(){ saveDraft(true); });
+
+  document.querySelectorAll(".q-pill").forEach(function(pill){
+    pill.addEventListener("click", function(){
+      document.querySelectorAll(".q-pill").forEach(function(p){ p.classList.remove("current"); });
+      pill.classList.add("current");
+      const block = document.getElementById("q-block-" + pill.getAttribute("data-jump"));
+      if (block) block.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  });
+
+  // Countdown timer
+  let remaining = parseInt(timerEl.getAttribute("data-minutes") || "60", 10) * 60;
+  setInterval(function(){
+    if (remaining <= 0) return;
+    remaining -= 1;
+    const mins = Math.floor(remaining / 60);
+    const secs = remaining % 60;
+    timerEl.textContent = "Time Left: " + String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+    if (remaining <= 300) timerEl.classList.add("urgent");
+  }, 1000);
+
+  form.addEventListener("submit", function(){
+    localStorage.removeItem(storageKey);
+  });
+})();
+</script>
+</body>
+</html>

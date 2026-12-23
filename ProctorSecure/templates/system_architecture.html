@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}System Architecture &amp; Student Structure | ProctorSecure{% endblock %}
+{% block breadcrumb %}System Architecture{% endblock %}
+{% block heading %}System Architecture &amp; Student Structure{% endblock %}
+
+{% block content %}
+<div class="se-container">
+    <section class="se-hero">
+        <div>
+            <div class="se-hero-eyebrow">Module 4 — Editable Draw.io Diagrams &amp; Student Hierarchy</div>
+            <h2>System Architecture &amp; Student Structure</h2>
+            <p>
+                Interactive Draw.io diagrams reflecting live ProctorSecure modules, database entities, Docker deployment,
+                and Student Relationship Structures. View live previews, edit in Draw.io, or export PNG, SVG, PDF, and .drawio.
+            </p>
+        </div>
+        <div class="se-hero-actions">
+            <button type="button" class="se-btn se-btn-primary"
+                    data-open-drawio="{{ selected_diagram.key }}"
+                    data-diagram-title="{{ selected_diagram.title }}">
+                Edit in Draw.io
+            </button>
+            <a href="{{ url_for('se_hub.drawio_export_format', diagram_key=selected_diagram.key, fmt='png') }}" class="se-btn se-btn-secondary">Export PNG</a>
+            <a href="{{ url_for('se_hub.drawio_export_format', diagram_key=selected_diagram.key, fmt='svg') }}" class="se-btn se-btn-secondary">Export SVG</a>
+            <a href="{{ url_for('se_hub.drawio_export_format', diagram_key=selected_diagram.key, fmt='pdf') }}" class="se-btn se-btn-secondary">Export PDF</a>
+        </div>
+    </section>
+
+    <!-- DIAGRAM SWITCHER & LIVE SVG PREVIEW -->
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div>
+                <div class="se-card-title">{{ selected_diagram.title }}</div>
+                <div class="se-card-subtitle">{{ selected_diagram.description }}</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <span class="se-badge se-badge-connected">{{ selected_diagram.diagram_type }}</span>
+                <a href="{{ url_for('se_hub.drawio_download', filename=selected_diagram.filename) }}" class="se-btn se-btn-secondary se-btn-sm">Download .drawio</a>
+            </div>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+            {% for d in diagrams %}
+            <a href="{{ url_for('se_hub.system_architecture', diagram=d.key) }}"
+               class="se-btn se-btn-sm {% if d.key == selected_key %}se-btn-primary{% else %}se-btn-secondary{% endif %}">
+                {{ loop.index }}. {{ d.title.replace(' Diagram', '') }}
+            </a>
+            {% endfor %}
+        </div>
+
+        <div style="border:1px solid #d5e9f9; border-radius:16px; background:#f8fcff; padding:14px; overflow-x:auto;">
+            {{ inline_svg|safe }}
+        </div>
+    </section>
+
+    <!-- LIVE STUDENT STRUCTURE & RELATIONSHIP TREE -->
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div>
+                <div class="se-card-title">Live Student Structure &amp; Relationship Tree (Database-Driven)</div>
+                <div class="se-card-subtitle">
+                    Admin &rarr; Faculty (Create Exam, Add Questions, Evaluate Results, Monitor Students) &amp; Students (Name, Reg No, Department, Course, Submissions, Results).
+                </div>
+            </div>
+        </div>
+
+        <div class="se-two-col" style="margin-bottom:18px;">
+            <div class="se-ascii-box">Admin
+  |
+  |-- Faculty
+  |     |-- Create Examination
+  |     |-- Add Questions (MCQ &amp; Programming)
+  |     |-- Evaluate Results &amp; Review GitHub Code
+  |     |-- Monitor Students (Live Surveillance)
+  |
+  |-- Students ({{ student_tree|length }} registered)
+        {% for st in student_tree[:5] %}|-- {{ st.full_name }} ({{ st.registration_number }})
+        {% endfor %}</div>
+
+            <div class="se-table-wrap">
+                <table class="se-table" style="min-width:460px;">
+                    <thead><tr><th>Student Name</th><th>Reg No</th><th>Dept / Course</th><th>Submissions</th><th>Results</th></tr></thead>
+                    <tbody>
+                        {% for st in student_tree %}
+                        <tr>
+                            <td><strong>{{ st.full_name }}</strong></td>
+                            <td><code>{{ st.registration_number }}</code></td>
+                            <td>{{ st.department }}<br><small>{{ st.course }}</small></td>
+                            <td>MCQ: {{ st.mcq_count }} | Code: {{ st.prog_count }}</td>
+                            <td>{{ st.result_count }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5">No students registered yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ALL 10 DIAGRAMS CATALOG + UPLOAD -->
+    <section class="se-hub-grid">
+        {% for d in diagrams %}
+        <article class="se-glass-card hoverable se-tool-card">
+            <div>
+                <div class="se-tool-top">
+                    <span class="se-badge se-badge-connected">{{ d.diagram_type }}</span>
+                    <span class="se-badge se-badge-neutral">{{ d.size_bytes }} B</span>
+                </div>
+                <div class="se-tool-body" style="margin-top:12px;">
+                    <h3>{{ loop.index }}. {{ d.title }}</h3>
+                    <p>{{ d.description }}</p>
+                </div>
+            </div>
+            <div class="se-tool-actions">
+                <a href="{{ url_for('se_hub.system_architecture', diagram=d.key) }}" class="se-btn se-btn-secondary se-btn-sm">Preview</a>
+                <button type="button" class="se-btn se-btn-primary se-btn-sm" data-open-drawio="{{ d.key }}" data-diagram-title="{{ d.title }}">Edit</button>
+                <a href="{{ url_for('se_hub.drawio_export_format', diagram_key=d.key, fmt='pdf') }}" class="se-btn se-btn-secondary se-btn-sm">PDF</a>
+            </div>
+        </article>
+        {% endfor %}
+    </section>
+
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div class="se-card-title">Upload Exported Diagram (.drawio, .xml, .svg, .png, .pdf)</div>
+        </div>
+        <form method="POST" action="{{ url_for('se_hub.drawio_upload') }}" enctype="multipart/form-data" style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="file" name="diagram_file" accept=".drawio,.xml,.svg,.png,.pdf" required>
+            <button type="submit" class="se-btn se-btn-primary">Save to diagrams/</button>
+        </form>
+    </section>
+</div>
+
+<!-- EMBEDDED DIAGRAMS.NET EDITOR MODAL -->
+<div id="drawioEditorModal" class="se-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="drawioEditorTitle">
+    <div class="se-modal-frame">
+        <div class="se-modal-bar">
+            <div>
+                <strong id="drawioEditorTitle" style="color:#163d61;">Draw.io Editor</strong>
+                <div id="drawioEditorStatus" style="font-size:12px; color:#57738e;">Initializing...</div>
+            </div>
+            <button type="button" id="closeDrawioModal" class="se-btn se-btn-secondary se-btn-sm">Close Editor</button>
+        </div>
+        <iframe id="drawioEmbedFrame" class="se-drawio-iframe" title="diagrams.net Editor"></iframe>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Examination Results | ProctorSecure{% endblock %}
+{% block breadcrumb %}Examinations / Results{% endblock %}
+{% block heading %}Results — {{ examination['exam_name'] }}{% endblock %}
+
+{% block content %}
+<div class="se-container">
+    <section class="se-hero">
+        <div>
+            <div class="se-hero-eyebrow">{{ examination['subject'] }} &bull; {{ examination['exam_type'] or 'MCQ' }}</div>
+            <h2>Examination Submissions &amp; Marks</h2>
+            <p>MCQ Submissions: <strong>{{ submissions|length }}</strong> &bull; Programming Submissions: <strong>{{ prog_submissions|length }}</strong></p>
+        </div>
+        <div class="se-hero-actions">
+            <a href="{{ url_for('examination_management') }}" class="se-btn se-btn-secondary">Back to Examinations</a>
+            <a href="{{ url_for('se_hub.export_report', report_type='results', fmt='csv') }}" class="se-btn se-btn-primary">Export CSV</a>
+        </div>
+    </section>
+
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div class="se-card-title">MCQ Submissions</div>
+        </div>
+        {% if submissions %}
+        <div class="se-table-wrap">
+            <table class="se-table">
+                <thead><tr><th>Student Name</th><th>Registration Number</th><th>Marks</th><th>Submitted At</th></tr></thead>
+                <tbody>
+                {% for s in submissions %}
+                    <tr>
+                        <td><strong>{{ s["student_name"] }}</strong></td>
+                        <td><code>{{ s["registration_number"] }}</code></td>
+                        <td><strong>{{ s["marks_obtained"] }} / {{ s["total_marks"] }}</strong></td>
+                        <td>{{ s["submitted_at"] }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="font-size:13px; color:#738ba3;">No MCQ submissions recorded for this examination yet.</p>
+        {% endif %}
+    </section>
+
+    {% if prog_submissions %}
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div class="se-card-title">Programming Submissions</div>
+        </div>
+        <div class="se-table-wrap">
+            <table class="se-table">
+                <thead><tr><th>Student</th><th>Question</th><th>Language</th><th>Tests</th><th>Marks</th><th>GitHub</th><th>Action</th></tr></thead>
+                <tbody>
+                {% for ps in prog_submissions %}
+                    <tr>
+                        <td><strong>{{ ps["student_name"] }}</strong><br><small>{{ ps["registration_number"] }}</small></td>
+                        <td>{{ ps["question_title"] }}</td>
+                        <td>{{ ps["language"]|upper }}</td>
+                        <td>{{ ps["test_passed"] }}/{{ ps["test_total"] }}</td>
+                        <td><strong>{{ ps["marks_obtained"] }} / {{ ps["max_marks"] }}</strong></td>
+                        <td>{{ ps["github_status"] }}</td>
+                        <td><a href="{{ url_for('se_hub.programming_submission_detail', submission_id=ps['id']) }}" class="se-btn se-btn-secondary se-btn-sm">Inspect</a></td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

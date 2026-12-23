@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Submission Review | ProctorSecure{% endblock %}
+{% block breadcrumb %}Submissions / Code Review{% endblock %}
+{% block heading %}Programming Submission #{{ sub.id }}{% endblock %}
+
+{% block content %}
+<div class="se-container">
+    <section class="se-hero">
+        <div>
+            <div class="se-hero-eyebrow">{{ sub.exam_name }} &bull; {{ sub.question_title }}</div>
+            <h2>{{ sub.student_name }} ({{ sub.registration_number }})</h2>
+            <p>
+                Language: <strong>{{ sub.language|upper }}</strong> &bull;
+                Tests: <strong>{{ sub.test_passed }}/{{ sub.test_total }}</strong> &bull;
+                Score: <strong>{{ sub.marks_obtained }}/{{ sub.max_marks }}</strong> &bull;
+                Status: <strong>{{ sub.evaluation_status }}</strong>
+            </p>
+        </div>
+        <div class="se-hero-actions">
+            <a href="{{ url_for('se_hub.submissions_dashboard') }}" class="se-btn se-btn-secondary">All Submissions</a>
+            {% if sub.github_commit_url and session.get('role') in ('admin', 'faculty') %}
+            <a href="{{ sub.github_commit_url }}" target="_blank" rel="noopener noreferrer" class="se-btn se-btn-primary">Open in GitHub</a>
+            {% endif %}
+        </div>
+    </section>
+
+    <div class="se-two-col">
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">Submitted Source Code</div>
+                    <div class="se-card-subtitle">Saved locally at <code>{{ sub.local_file_path }}</code></div>
+                </div>
+                <span class="se-badge {% if sub.github_commit_sha %}se-badge-connected{% else %}se-badge-neutral{% endif %}">
+                    {{ sub.github_status }}
+                </span>
+            </div>
+            <pre style="background:#0f2136; color:#e6f4ff; padding:16px; border-radius:12px; overflow-x:auto; font-size:13px; line-height:1.55;">{{ sub.source_code }}</pre>
+
+            {% if sub.github_path %}
+            <div class="se-alert se-alert-info" style="margin-top:12px;">
+                <strong>GitHub Repository Path:</strong> <code>{{ sub.github_repo }} / {{ sub.github_path }}</code>
+                {% if sub.github_commit_sha %}<br><strong>Commit SHA:</strong> <code>{{ sub.github_commit_sha }}</code>{% endif %}
+            </div>
+            {% endif %}
+        </section>
+
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">Test Case Results &amp; Evaluation</div>
+                    <div class="se-card-subtitle">Automated sandbox verification details.</div>
+                </div>
+            </div>
+
+            {% for tc in test_results %}
+            <div class="se-alert {% if tc.passed %}se-alert-success{% else %}se-alert-error{% endif %}" style="margin-bottom:8px; font-weight:500;">
+                <strong>Case #{{ tc.case_index }} ({% if tc.is_sample %}Sample{% else %}Hidden{% endif %}):
+                    {% if tc.passed %}PASSED{% else %}FAILED{% endif %}</strong> ({{ tc.execution_time_ms }} ms)
+                {% if tc.is_sample or session.get('role') in ('admin', 'faculty') %}
+                <br><small>Expected: <code>{{ tc.expected_output }}</code> | Actual: <code>{{ tc.actual_output }}</code></small>
+                {% endif %}
+                {% if tc.error_message %}<br><small>Error: {{ tc.error_message }}</small>{% endif %}
+            </div>
+            {% endfor %}
+
+            {% if session.get('role') in ('admin', 'faculty') %}
+            <form method="POST" class="se-form-grid" style="margin-top:16px;">
+                <div class="se-field">
+                    <label for="marks_obtained">Final Marks (Max {{ sub.max_marks }})</label>
+                    <input type="number" id="marks_obtained" name="marks_obtained" min="0" max="{{ sub.max_marks }}" value="{{ sub.marks_obtained }}" required>
+                </div>
+                <div class="se-field full">
+                    <label for="faculty_feedback">Faculty Review Feedback</label>
+                    <textarea id="faculty_feedback" name="faculty_feedback" placeholder="Add code review comments...">{{ sub.faculty_feedback }}</textarea>
+                </div>
+                <div class="se-field full">
+                    <button type="submit" class="se-btn se-btn-primary">Save Evaluation &amp; Update Result</button>
+                </div>
+            </form>
+            {% elif sub.faculty_feedback %}
+            <div class="se-alert se-alert-info" style="margin-top:12px;">
+                <strong>Faculty Feedback:</strong> {{ sub.faculty_feedback }}
+            </div>
+            {% endif %}
+        </section>
+    </div>
+
+    {% if session.get('role') in ('admin', 'faculty') %}
+    <div class="se-two-col">
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div class="se-card-title">Local Submission Versions ({{ local_versions|length }})</div>
+            </div>
+            <div class="se-table-wrap">
+                <table class="se-table" style="min-width:340px;">
+                    <thead><tr><th>ID</th><th>Tests</th><th>Marks</th><th>GitHub</th><th>Submitted</th></tr></thead>
+                    <tbody>
+                        {% for v in local_versions %}
+                        <tr>
+                            <td><a href="{{ url_for('se_hub.programming_submission_detail', submission_id=v.id) }}">#{{ v.id }}</a></td>
+                            <td>{{ v.test_passed }}/{{ v.test_total }}</td>
+                            <td>{{ v.marks_obtained }}</td>
+                            <td>{% if v.github_commit_sha %}<code>{{ v.github_commit_sha[:7] }}</code>{% else %}{{ v.github_status }}{% endif %}</td>
+                            <td>{{ v.submitted_at }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div class="se-card-title">GitHub Commit Version History</div>
+            </div>
+            {% if gh_history.ok and gh_history.commits %}
+            <div class="se-table-wrap">
+                <table class="se-table" style="min-width:340px;">
+                    <thead><tr><th>SHA</th><th>Message</th><th>Date</th><th>Inspect</th></tr></thead>
+                    <tbody>
+                        {% for c in gh_history.commits %}
+                        <tr>
+                            <td><code>{{ c.short_sha }}</code></td>
+                            <td>{{ c.message }}</td>
+                            <td>{{ c.date }}</td>
+                            <td>
+                                <a href="{{ url_for('se_hub.programming_submission_detail', submission_id=sub.id, ref=c.sha) }}" class="se-btn se-btn-secondary se-btn-sm">
+                                    View Code
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if ref_content is not none %}
+            <div style="margin-top:14px;">
+                <strong style="font-size:12px;">Snapshot at Commit <code>{{ selected_ref[:7] }}</code></strong>
+                <pre style="background:#10253c; color:#e6f4ff; padding:12px; border-radius:10px; overflow-x:auto; font-size:12px; margin-top:6px;">{{ ref_content }}</pre>
+            </div>
+            {% endif %}
+            {% else %}
+            <p style="font-size:13px; color:#738ba3;">{{ gh_history.error or 'Connect GitHub in Settings to inspect remote file commit history.' }}</p>
+            {% endif %}
+        </section>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

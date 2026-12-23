@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="se-csrf-token" content="{{ csrf_token }}">
+    <title>{% block title %}ProctorSecure{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/se_hub.css') }}">
+</head>
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">PS</div>
+                <div class="brand-text">
+                    <h2>ProctorSecure</h2>
+                    <p>Integrity &amp; SE Platform</p>
+                </div>
+            </div>
+
+            <div class="nav-heading">
+                {% if session.get('role') == 'student' %}STUDENT PORTAL{% else %}MAIN NAVIGATION{% endif %}
+            </div>
+
+            <nav class="navigation">
+                {% if session.get('role') == 'student' %}
+                    <a href="{{ url_for('student_dashboard') }}"
+                       class="nav-link {% if request.endpoint == 'student_dashboard' %}active{% endif %}">
+                        <span class="nav-icon">▦</span>
+                        <span class="nav-label">Dashboard</span>
+                    </a>
+                    <a href="{{ url_for('se_hub.programming_hub') }}"
+                       class="nav-link {% if request.endpoint in ('se_hub.programming_hub', 'se_hub.programming_take_exam') %}active{% endif %}">
+                        <span class="nav-icon">⌨</span>
+                        <span class="nav-label">Programming Exam</span>
+                    </a>
+                    <a href="{{ url_for('se_hub.submissions_dashboard') }}"
+                       class="nav-link {% if request.endpoint in ('se_hub.submissions_dashboard', 'se_hub.programming_submission_detail') %}active{% endif %}">
+                        <span class="nav-icon">⇪</span>
+                        <span class="nav-label">My Submissions</span>
+                    </a>
+                {% else %}
+                    {% set dash_endpoint = 'dashboard' if session.get('role') == 'admin' else 'faculty_dashboard' %}
+                    <a href="{{ url_for(dash_endpoint) }}"
+                       class="nav-link {% if request.endpoint in ('dashboard', 'faculty_dashboard') %}active{% endif %}">
+                        <span class="nav-icon">▦</span>
+                        <span class="nav-label">Dashboard</span>
+                    </a>
+
+                    <a href="{{ url_for('student_management') }}"
+                       class="nav-link {% if request.endpoint == 'student_management' %}active{% endif %}">
+                        <span class="nav-icon">🎓</span>
+                        <span class="nav-label">Student Management</span>
+                    </a>
+
+                    <a href="{{ url_for('faculty_management') }}"
+                       class="nav-link {% if request.endpoint == 'faculty_management' %}active{% endif %}">
+                        <span class="nav-icon">👩‍🏫</span>
+                        <span class="nav-label">Faculty Management</span>
+                    </a>
+
+                    <a href="{{ url_for('examination_management') }}"
+                       class="nav-link {% if request.endpoint in ('examination_management', 'edit_examination', 'manage_exam_questions', 'exam_students_enrollment', 'examination_results') %}active{% endif %}">
+                        <span class="nav-icon">📝</span>
+                        <span class="nav-label">Examination Management</span>
+                    </a>
+
+                    <a href="{{ url_for('se_hub.programming_hub') }}"
+                       class="nav-link {% if request.endpoint in ('se_hub.programming_hub', 'se_hub.programming_take_exam') %}active{% endif %}">
+                        <span class="nav-icon">⌨</span>
+                        <span class="nav-label">Programming Examination</span>
+                    </a>
+
+                    <a href="{{ url_for('se_hub.submissions_dashboard') }}"
+                       class="nav-link {% if request.endpoint in ('se_hub.submissions_dashboard', 'se_hub.programming_submission_detail') %}active{% endif %}">
+                        <span class="nav-icon">⇪</span>
+                        <span class="nav-label">Submissions</span>
+                    </a>
+
+                    <a href="{{ url_for('se_hub.github_dashboard') }}"
+                       class="nav-link {% if request.endpoint == 'se_hub.github_dashboard' %}active{% endif %}">
+                        <span class="nav-icon">⌥</span>
+                        <span class="nav-label">GitHub Integration</span>
+                    </a>
+
+                    <a href="{{ url_for('se_hub.results_dashboard') }}"
+                       class="nav-link {% if request.endpoint == 'se_hub.results_dashboard' %}active{% endif %}">
+                        <span class="nav-icon">✓</span>
+                        <span class="nav-label">Results</span>
+                    </a>
+
+                    <a href="{{ url_for('surveillance') }}"
+                       class="nav-link {% if request.endpoint == 'surveillance' %}active{% endif %}">
+                        <span class="nav-icon">◉</span>
+                        <span class="nav-label">Live Surveillance</span>
+                    </a>
+
+                    <a href="{{ url_for('alerts_page') }}"
+                       class="nav-link {% if request.endpoint == 'alerts_page' %}active{% endif %}">
+                        <span class="nav-icon">⚑</span>
+                        <span class="nav-label">Alert Management</span>
+                    </a>
+
+                    <a href="{{ url_for('se_hub.projects_board') }}"
+                       class="nav-link {% if request.endpoint == 'se_hub.projects_board' %}active{% endif %}">
+                        <span class="nav-icon">▤</span>
+                        <span class="nav-label">Project &amp; Task Management</span>
+                    </a>
+
+                    <a href="{{ url_for('se_hub.system_architecture') }}"
+                       class="nav-link {% if request.endpoint == 'se_hub.system_architecture' %}active{% endif %}">
+                        <span class="nav-icon">◈</span>
+                        <span class="nav-label">System Architecture</span>
+                    </a>
+
+                    <a href="{{ url_for('se_hub.docker_storage') }}"
+                       class="nav-link {% if request.endpoint == 'se_hub.docker_storage' %}active{% endif %}">
+                        <span class="nav-icon">◫</span>
+                        <span class="nav-label">Docker &amp; Storage</span>
+                    </a>
+
+                    <a href="{{ url_for('se_hub.testing_dashboard') }}"
+                       class="nav-link {% if request.endpoint == 'se_hub.testing_dashboard' %}active{% endif %}">
+                        <span class="nav-icon">⚙</span>
+                        <span class="nav-label">Testing &amp; QA</span>
+                    </a>
+
+                    <a href="{{ url_for('se_hub.reports_dashboard') }}"
+                       class="nav-link {% if request.endpoint in ('se_hub.reports_dashboard', 'se_hub.concepts_demo') %}active{% endif %}">
+                        <span class="nav-icon">📊</span>
+                        <span class="nav-label">Reports</span>
+                    </a>
+
+                    {% if session.get('role') == 'admin' %}
+                    <a href="{{ url_for('se_hub.system_settings') }}"
+                       class="nav-link {% if request.endpoint == 'se_hub.system_settings' %}active{% endif %}">
+                        <span class="nav-icon">🔧</span>
+                        <span class="nav-label">Settings</span>
+                    </a>
+                    {% endif %}
+                {% endif %}
+
+                <form method="POST" action="{{ url_for('logout') }}" style="margin:0;">
+                    <button type="submit" class="nav-link nav-logout-btn" style="width:100%; text-align:left; cursor:pointer; font-family:inherit;">
+                        <span class="nav-icon">⎋</span>
+                        <span class="nav-label">Logout</span>
+                    </button>
+                </form>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <span class="status-dot"></span>
+                <div>
+                    <strong>System Online</strong>
+                    <small>{{ session.get('role', 'user')|capitalize }} Session Active</small>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div class="page-heading">
+                    <p class="breadcrumb">
+                        <span class="breadcrumb-brand">ProctorSecure</span>
+                        <span class="breadcrumb-divider">/</span>
+                        {% block breadcrumb %}Integrated Platform{% endblock %}
+                    </p>
+                    <h1>{% block heading %}Dashboard{% endblock %}</h1>
+                </div>
+
+                <div class="admin-profile">
+                    <div class="avatar">
+                        {{ (session.get('full_name') or session.get('username') or 'U')[0]|upper }}
+                    </div>
+                    <div class="admin-details">
+                        <strong>{{ session.get('full_name') or session.get('username') or 'User' }}</strong>
+                        <small>{{ session.get('role', 'user')|capitalize }} Portal</small>
+                    </div>
+                </div>
+            </header>
+
+            <section class="page-content">
+                {% with flashed_messages = get_flashed_messages(with_categories=true) %}
+                    {% if flashed_messages %}
+                    <div class="se-flash-stack" style="margin-bottom: 18px;">
+                        {% for category, msg in flashed_messages %}
+                        <div class="se-alert se-alert-{{ 'error' if category == 'error' else 'success' }}">
+                            {{ msg }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </section>
+
+            <footer class="app-footer">
+                <span>ProctorSecure: AI-Driven Examination Surveillance &amp; Integrity Management System</span>
+                <span>Flagged events require human review</span>
+            </footer>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/se_hub.js') }}" defer></script>
+</body>
+</html>

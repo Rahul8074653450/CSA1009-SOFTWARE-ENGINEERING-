@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+
+{% block title %}Integration Settings | ProctorSecure{% endblock %}
+{% block breadcrumb %}Settings{% endblock %}
+{% block heading %}System &amp; Integration Settings{% endblock %}
+
+{% block content %}
+<div class="se-container">
+
+    <section class="se-hero">
+        <div>
+            <div class="se-hero-eyebrow">Central Credential &amp; Environment Configuration</div>
+            <h2>System &amp; Integration Settings</h2>
+            <p>
+                Configure and verify external Software Engineering tool connections. API tokens and Personal Access Tokens
+                are saved server-side into <code>.env</code> and environment variables — never stored in SQLite or exposed to students.
+            </p>
+        </div>
+        <div class="se-hero-actions">
+            <a href="{{ url_for('dashboard') }}" class="se-btn se-btn-secondary">Back to Dashboard</a>
+        </div>
+    </section>
+
+    <div class="se-two-col">
+
+        <!-- JIRA SETTINGS -->
+        <section id="jira" class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">Jira Cloud REST API</div>
+                    <div class="se-card-subtitle">Connect your Atlassian Jira Cloud project for Agile sprint and issue tracking.</div>
+                </div>
+                {% if jira_status == 'Connected' %}
+                    <span class="se-badge se-badge-connected"><span class="se-badge-dot"></span> Connected</span>
+                {% elif jira_status == 'Connection Failed' %}
+                    <span class="se-badge se-badge-error"><span class="se-badge-dot"></span> Connection Failed</span>
+                {% else %}
+                    <span class="se-badge se-badge-neutral"><span class="se-badge-dot"></span> Not Connected</span>
+                {% endif %}
+            </div>
+
+            {% if jira_meta.last_error %}
+                <div class="se-alert se-alert-error" style="margin-bottom: 14px;">{{ jira_meta.last_error }}</div>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('se_hub.integration_settings_save') }}" class="se-form-grid">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="provider" value="jira">
+
+                <div class="se-field full">
+                    <label for="jira_base_url">Jira Cloud URL</label>
+                    <input type="url" id="jira_base_url" name="jira_base_url"
+                           value="{{ jira_cfg.base_url }}"
+                           placeholder="https://your-domain.atlassian.net" required>
+                </div>
+
+                <div class="se-field">
+                    <label for="jira_email">Jira Account Email</label>
+                    <input type="email" id="jira_email" name="jira_email"
+                           value="{{ jira_cfg.email }}"
+                           placeholder="you@example.com" required>
+                </div>
+
+                <div class="se-field">
+                    <label for="jira_project_key">Jira Project Key</label>
+                    <input type="text" id="jira_project_key" name="jira_project_key"
+                           value="{{ jira_cfg.project_key }}"
+                           placeholder="PROJ" maxlength="20" required>
+                </div>
+
+                <div class="se-field full">
+                    <label for="jira_api_token">Jira API Token ({{ jira_secret.hint }})</label>
+                    <input type="password" id="jira_api_token" name="jira_api_token"
+                           autocomplete="new-password"
+                           placeholder="{% if jira_secret.configured %}Token configured — leave blank to keep existing{% else %}Paste Atlassian API token{% endif %}">
+                </div>
+
+                <div class="se-field full" style="flex-direction: row; gap: 10px; flex-wrap: wrap;">
+                    <button type="submit" class="se-btn se-btn-primary" data-loading-text="Saving & Testing...">
+                        Save &amp; Test Jira
+                    </button>
+                </div>
+            </form>
+
+            <form method="POST" action="{{ url_for('se_hub.integration_settings_test') }}" style="margin-top: 10px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="provider" value="jira">
+                <button type="submit" class="se-btn se-btn-secondary se-btn-sm" data-loading-text="Testing...">
+                    Test Connection
+                </button>
+            </form>
+        </section>
+
+        <!-- GITHUB SETTINGS -->
+        <section id="github" class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">GitHub REST API</div>
+                    <div class="se-card-subtitle">Connect an existing ProctorSecure GitHub repository in read-only mode.</div>
+                </div>
+                {% if github_status == 'Connected' %}
+                    <span class="se-badge se-badge-connected"><span class="se-badge-dot"></span> Connected</span>
+                {% elif github_status == 'Connection Failed' %}
+                    <span class="se-badge se-badge-error"><span class="se-badge-dot"></span> Connection Failed</span>
+                {% else %}
+                    <span class="se-badge se-badge-neutral"><span class="se-badge-dot"></span> Not Connected</span>
+                {% endif %}
+            </div>
+
+            {% if github_meta.last_error %}
+                <div class="se-alert se-alert-error" style="margin-bottom: 14px;">{{ github_meta.last_error }}</div>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('se_hub.integration_settings_save') }}" class="se-form-grid">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="provider" value="github">
+
+                <div class="se-field">
+                    <label for="github_username">GitHub Username</label>
+                    <input type="text" id="github_username" name="github_username"
+                           value="{{ github_cfg.username }}"
+                           placeholder="your-username">
+                </div>
+
+                <div class="se-field">
+                    <label for="github_owner">Repository Owner</label>
+                    <input type="text" id="github_owner" name="github_owner"
+                           value="{{ github_cfg.owner }}"
+                           placeholder="owner-or-org" required>
+                </div>
+
+                <div class="se-field">
+                    <label for="github_repo">Repository Name</label>
+                    <input type="text" id="github_repo" name="github_repo"
+                           value="{{ github_cfg.repo }}"
+                           placeholder="ProctorSecure" required>
+                </div>
+
+                <div class="se-field">
+                    <label for="github_branch">Target Branch</label>
+                    <input type="text" id="github_branch" name="github_branch"
+                           value="{{ github_cfg.branch or 'main' }}"
+                           placeholder="main">
+                </div>
+
+                <div class="se-field">
+                    <label for="github_submissions_owner">Submissions Repo Owner</label>
+                    <input type="text" id="github_submissions_owner" name="github_submissions_owner"
+                           value="{{ github_cfg.submissions_owner }}"
+                           placeholder="Defaults to repo owner">
+                </div>
+
+                <div class="se-field">
+                    <label for="github_submissions_repo">Submissions Repo Name</label>
+                    <input type="text" id="github_submissions_repo" name="github_submissions_repo"
+                           value="{{ github_cfg.submissions_repo }}"
+                           placeholder="ProctorSecure-Submissions">
+                </div>
+
+                <div class="se-field full">
+                    <label for="github_submissions_path">Submissions Folder Path</label>
+                    <input type="text" id="github_submissions_path" name="github_submissions_path"
+                           value="{{ github_cfg.submissions_path or 'ProctorSecure-Submissions' }}"
+                           placeholder="ProctorSecure-Submissions">
+                </div>
+
+                <div class="se-field full">
+                    <label for="github_token">Personal Access Token ({{ github_secret.hint }})</label>
+                    <input type="password" id="github_token" name="github_token"
+                           autocomplete="new-password"
+                           placeholder="{% if github_secret.configured %}Token configured — leave blank to keep existing{% else %}Paste GitHub PAT (ghp_... or github_pat_...){% endif %}">
+                </div>
+
+                <div class="se-field full" style="flex-direction: row; gap: 10px; flex-wrap: wrap;">
+                    <button type="submit" class="se-btn se-btn-primary" data-loading-text="Saving & Testing...">
+                        Save &amp; Test GitHub
+                    </button>
+                </div>
+            </form>
+
+            <form method="POST" action="{{ url_for('se_hub.integration_settings_test') }}" style="margin-top: 10px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="provider" value="github">
+                <button type="submit" class="se-btn se-btn-secondary se-btn-sm" data-loading-text="Testing...">
+                    Test Connection
+                </button>
+            </form>
+        </section>
+
+        <!-- DRAW.IO SETTINGS -->
+        <section id="drawio" class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">Draw.io (diagrams.net)</div>
+                    <div class="se-card-subtitle">Local <code>diagrams/</code> storage paired with embedded diagrams.net editor.</div>
+                </div>
+                <span class="se-badge se-badge-connected"><span class="se-badge-dot"></span> {{ drawio_status }}</span>
+            </div>
+            <p style="font-size:13px; color:#657f97; line-height:1.65; margin-bottom:14px;">
+                Diagrams are stored as standard <code>.drawio</code> XML files inside the project <code>diagrams/</code> directory
+                and can be edited live using diagrams.net or exported as SVG/PNG.
+            </p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <a href="{{ url_for('se_hub.system_architecture') }}" class="se-btn se-btn-primary se-btn-sm">Open System Architecture</a>
+                <form method="POST" action="{{ url_for('se_hub.integration_settings_test') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="provider" value="drawio">
+                    <button type="submit" class="se-btn se-btn-secondary se-btn-sm">Verify Diagram Store</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- DOCKER SETTINGS -->
+        <section id="docker" class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">Docker Containerization</div>
+                    <div class="se-card-subtitle">Local Docker CLI and Docker Desktop Engine inspection.</div>
+                </div>
+                {% if docker_status == 'Connected' %}
+                    <span class="se-badge se-badge-connected"><span class="se-badge-dot"></span> Connected</span>
+                {% elif docker_status == 'Connection Failed' %}
+                    <span class="se-badge se-badge-error"><span class="se-badge-dot"></span> Connection Failed</span>
+                {% else %}
+                    <span class="se-badge se-badge-neutral"><span class="se-badge-dot"></span> Not Connected</span>
+                {% endif %}
+            </div>
+            <p style="font-size:13px; color:#657f97; line-height:1.65; margin-bottom:14px;">
+                CLI: <strong>{{ docker_info.cli_version }}</strong><br>
+                Engine Status: {{ docker_info.engine_message }}
+            </p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <a href="{{ url_for('se_hub.docker_storage') }}" class="se-btn se-btn-primary se-btn-sm">Open Docker &amp; Storage</a>
+                <form method="POST" action="{{ url_for('se_hub.integration_settings_test') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="provider" value="docker">
+                    <button type="submit" class="se-btn se-btn-secondary se-btn-sm">Test Docker Engine</button>
+                </form>
+            </div>
+        </section>
+
+    </div>
+
+</div>
+{% endblock %}

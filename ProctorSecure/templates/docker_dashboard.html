@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Docker Containerization | ProctorSecure{% endblock %}
+{% block heading %}Docker Containerization{% endblock %}
+
+{% block content %}
+<div class="se-container">
+
+    <section class="se-hero">
+        <div>
+            <div class="se-hero-eyebrow">CSA10 Unit 3 — Deployment &amp; Containerization</div>
+            <h2>Docker Management Dashboard</h2>
+            <p>
+                Live inspection of local Docker CLI, Docker Engine daemon, <code>proctorsecure</code> image,
+                and persistent SQLite volume configuration on port <code>5000</code> (<code>0.0.0.0</code>).
+            </p>
+        </div>
+        <div class="se-hero-actions">
+            <a href="{{ url_for('se_hub.hub_home') }}" class="se-btn se-btn-secondary">Back to SE Hub</a>
+            <a href="{{ url_for('se_hub.docker_dashboard') }}" class="se-btn se-btn-primary">Refresh Docker Status</a>
+        </div>
+    </section>
+
+    <!-- REAL DOCKER STATUS CARDS -->
+    <section class="se-stats-grid">
+        <div class="se-stat-box">
+            <div class="se-stat-label">Docker Availability</div>
+            <div class="se-stat-value" style="font-size:18px; margin-top:12px;">
+                {% if docker.engine_running %}
+                    Engine Running
+                {% elif docker.cli_available %}
+                    CLI Installed (Engine Stopped)
+                {% else %}
+                    Not Installed
+                {% endif %}
+            </div>
+            <div class="se-stat-meta">{{ docker.cli_version }}</div>
+        </div>
+
+        <div class="se-stat-box">
+            <div class="se-stat-label">Image Name</div>
+            <div class="se-stat-value" style="font-size:20px; margin-top:11px;">{{ docker.image_name }}</div>
+            <div class="se-stat-meta">Images found: {{ docker.images|length }}</div>
+        </div>
+
+        <div class="se-stat-box">
+            <div class="se-stat-label">Container Name</div>
+            <div class="se-stat-value" style="font-size:20px; margin-top:11px;">{{ docker.container_name }}</div>
+            <div class="se-stat-meta">Containers found: {{ docker.containers|length }}</div>
+        </div>
+
+        <div class="se-stat-box">
+            <div class="se-stat-label">Application Port</div>
+            <div class="se-stat-value">{{ docker.application_port }}</div>
+            <div class="se-stat-meta">Status: {{ docker.container_status }}</div>
+        </div>
+    </section>
+
+    <div class="se-alert {% if docker.engine_running %}se-alert-success{% else %}se-alert-info{% endif %}">
+        <strong>Live Engine Check:</strong> {{ docker.engine_message }}
+    </div>
+
+    <div class="se-two-col">
+        <!-- DOCKER COMMANDS -->
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">Container Build &amp; Run Commands</div>
+                    <div class="se-card-subtitle">
+                        Run these commands in your terminal inside the project directory. Browser shell execution is disabled for security.
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:grid; gap:12px;">
+                <div>
+                    <div style="font-size:12px; font-weight:700; color:#345370; margin-bottom:6px;">Build Command</div>
+                    <div class="se-cmd-block">
+                        <code>{{ docker.commands.build }}</code>
+                        <button type="button" class="se-btn se-btn-secondary se-btn-sm" data-copy-text="{{ docker.commands.build }}">Copy</button>
+                    </div>
+                </div>
+                <div>
+                    <div style="font-size:12px; font-weight:700; color:#345370; margin-bottom:6px;">Start Command (Persistent SQLite Volume)</div>
+                    <div class="se-cmd-block">
+                        <code>{{ docker.commands.start }}</code>
+                        <button type="button" class="se-btn se-btn-secondary se-btn-sm" data-copy-text="{{ docker.commands.start }}">Copy</button>
+                    </div>
+                </div>
+                <div>
+                    <div style="font-size:12px; font-weight:700; color:#345370; margin-bottom:6px;">Stop Command</div>
+                    <div class="se-cmd-block">
+                        <code>{{ docker.commands.stop }}</code>
+                        <button type="button" class="se-btn se-btn-secondary se-btn-sm" data-copy-text="{{ docker.commands.stop }}">Copy</button>
+                    </div>
+                </div>
+                <div>
+                    <div style="font-size:12px; font-weight:700; color:#345370; margin-bottom:6px;">Docker Compose Up</div>
+                    <div class="se-cmd-block">
+                        <code>{{ docker.commands.compose_up }}</code>
+                        <button type="button" class="se-btn se-btn-secondary se-btn-sm" data-copy-text="{{ docker.commands.compose_up }}">Copy</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONFIGURATION FILES & WEBCAM NOTE -->
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">Container Configuration Status</div>
+                    <div class="se-card-subtitle">Required containerization files and persistent volume settings.</div>
+                </div>
+            </div>
+
+            <div class="se-table-wrap" style="margin-bottom:16px;">
+                <table class="se-table" style="min-width:300px;">
+                    <thead><tr><th>File</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for fname, present in docker.files_present.items() %}
+                        <tr>
+                            <td><code>{{ fname }}</code></td>
+                            <td>
+                                {% if present %}
+                                    <span class="se-badge se-badge-connected">Present</span>
+                                {% else %}
+                                    <span class="se-badge se-badge-error">Missing</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="se-alert se-alert-info" style="font-weight:500; line-height:1.65;">
+                <strong>Webcam Surveillance Note:</strong><br>
+                Running ProctorSecure locally outside Docker preserves direct laptop webcam access via OpenCV
+                (<code>cv2.VideoCapture(0)</code>). Inside a Linux Docker container, USB camera passthrough requires
+                passing <code>--device=/dev/video0</code> (Windows Docker Desktop runs inside a Linux VM without direct USB camera passthrough).
+            </div>
+        </section>
+    </div>
+
+    {% if docker.engine_running %}
+    <div class="se-two-col">
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div class="se-card-title">Local Docker Images (proctorsecure)</div>
+            </div>
+            {% if docker.images %}
+            <div class="se-table-wrap">
+                <table class="se-table" style="min-width:340px;">
+                    <thead><tr><th>Repository</th><th>Tag</th><th>Image ID</th><th>Size</th></tr></thead>
+                    <tbody>
+                        {% for img in docker.images %}
+                        <tr><td>{{ img.repository }}</td><td>{{ img.tag }}</td><td><code>{{ img.id }}</code></td><td>{{ img.size }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p style="font-size:13px; color:#738ba3;">No <code>proctorsecure</code> image built yet on this Docker host.</p>
+            {% endif %}
+        </section>
+
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div class="se-card-title">Local Containers (proctorsecure)</div>
+            </div>
+            {% if docker.containers %}
+            <div class="se-table-wrap">
+                <table class="se-table" style="min-width:340px;">
+                    <thead><tr><th>Name</th><th>Image</th><th>State</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for c in docker.containers %}
+                        <tr><td>{{ c.name }}</td><td>{{ c.image }}</td><td>{{ c.state }}</td><td>{{ c.status }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p style="font-size:13px; color:#738ba3;">No <code>proctorsecure</code> containers currently exist on this Docker host.</p>
+            {% endif %}
+        </section>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Python virtual environments & caches
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Local IDE & logs
+.vscode/
+*.log
+
+# SQLite runtime artifacts (keep structure, avoid committing local sensitive DBs if desired)
+database/*.db-journal
+database/*.db-wal

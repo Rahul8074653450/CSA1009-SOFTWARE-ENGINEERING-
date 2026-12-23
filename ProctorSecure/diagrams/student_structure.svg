@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 990 606" width="100%" style="background:#f9fcff;border-radius:14px;">
+<defs><marker id="ps-arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#1678c8"/></marker></defs>
+<line x1="480" y1="55" x2="230" y2="155" stroke="#1678c8" stroke-width="2" marker-end="url(#ps-arrow)" opacity="0.82"/>
+<line x1="480" y1="55" x2="730" y2="155" stroke="#1678c8" stroke-width="2" marker-end="url(#ps-arrow)" opacity="0.82"/>
+<line x1="230" y1="155" x2="125" y2="257" stroke="#1678c8" stroke-width="2" marker-end="url(#ps-arrow)" opacity="0.82"/>
+<line x1="230" y1="155" x2="125" y2="317" stroke="#1678c8" stroke-width="2" marker-end="url(#ps-arrow)" opacity="0.82"/>
+<line x1="230" y1="155" x2="315" y2="257" stroke="#1678c8" stroke-width="2" marker-end="url(#ps-arrow)" opacity="0.82"/>
+<line x1="230" y1="155" x2="315" y2="317" stroke="#1678c8" stroke-width="2" marker-end="url(#ps-arrow)" opacity="0.82"/>
+<line x1="730" y1="155" x2="595" y2="257" stroke="#1678c8" stroke-width="2" marker-end="url(#ps-arrow)" opacity="0.82"/>
+<line x1="730" y1="155" x2="740" y2="257" stroke="#1678c8" stroke-width="2" marker-end="url(#ps-arrow)" opacity="0.82"/>
+<line x1="730" y1="155" x2="885" y2="257" stroke="#1678c8" stroke-width="2" marker-end="url(#ps-arrow)" opacity="0.82"/>
+<line x1="740" y1="257" x2="480" y2="431" stroke="#1678c8" stroke-width="2" marker-end="url(#ps-arrow)" opacity="0.82"/>
+<line x1="480" y1="431" x2="265" y2="538" stroke="#1678c8" stroke-width="2" marker-end="url(#ps-arrow)" opacity="0.82"/>
+<line x1="265" y1="538" x2="505" y2="538" stroke="#1678c8" stroke-width="2" marker-end="url(#ps-arrow)" opacity="0.82"/>
+<line x1="505" y1="538" x2="740" y2="538" stroke="#1678c8" stroke-width="2" marker-end="url(#ps-arrow)" opacity="0.82"/>
+<rect x="390" y="30" width="180" height="50" rx="10" ry="10" fill="#e7f5ff" stroke="#1678c8" stroke-width="2"/>
+<text x="480" y="59" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#173b60">Admin</text>
+<rect x="140" y="130" width="180" height="50" rx="10" ry="10" fill="#e2f8ee" stroke="#139463" stroke-width="2"/>
+<text x="230" y="159" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#124e36">Faculty</text>
+<rect x="640" y="130" width="180" height="50" rx="10" ry="10" fill="#fff4dd" stroke="#d98218" stroke-width="2"/>
+<text x="730" y="159" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#6e4206">Students</text>
+<rect x="40" y="235" width="170" height="44" rx="10" ry="10" fill="#e7f5ff" stroke="#1678c8" stroke-width="2"/>
+<text x="125" y="261" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#173b60">Create Examination</text>
+<rect x="40" y="295" width="170" height="44" rx="10" ry="10" fill="#e7f5ff" stroke="#1678c8" stroke-width="2"/>
+<text x="125" y="321" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#173b60">Add Questions</text>
+<rect x="230" y="235" width="170" height="44" rx="10" ry="10" fill="#e7f5ff" stroke="#1678c8" stroke-width="2"/>
+<text x="315" y="261" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#173b60">Evaluate Results</text>
+<rect x="230" y="295" width="170" height="44" rx="10" ry="10" fill="#e7f5ff" stroke="#1678c8" stroke-width="2"/>
+<text x="315" y="321" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#173b60">Monitor Students</text>
+<rect x="530" y="235" width="130" height="44" rx="10" ry="10" fill="#e7f5ff" stroke="#1678c8" stroke-width="2"/>
+<text x="595" y="261" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#173b60">Student 001</text>
+<rect x="675" y="235" width="130" height="44" rx="10" ry="10" fill="#e7f5ff" stroke="#1678c8" stroke-width="2"/>
+<text x="740" y="261" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#173b60">Student 002</text>
+<rect x="820" y="235" width="130" height="44" rx="10" ry="10" fill="#e7f5ff" stroke="#1678c8" stroke-width="2"/>
+<text x="885" y="261" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#173b60">Student 003</text>
+<rect x="200" y="400" width="560" height="62" rx="10" ry="10" fill="#e2f8ee" stroke="#139463" stroke-width="2"/>
+<text x="480" y="435" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#124e36">Student Relationship Record: Name | Registration</text>
+<rect x="170" y="510" width="190" height="56" rx="10" ry="10" fill="#e7f5ff" stroke="#1678c8" stroke-width="2"/>
+<text x="265" y="542" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#173b60">Examination (MCQ / Programming)</text>
+<rect x="400" y="510" width="210" height="56" rx="10" ry="10" fill="#e7f5ff" stroke="#1678c8" stroke-width="2"/>
+<text x="505" y="542" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#173b60">Submission (Answers / GitHub Commit)</text>
+<rect x="650" y="510" width="180" height="56" rx="10" ry="10" fill="#fff4dd" stroke="#d98218" stroke-width="2"/>
+<text x="740" y="542" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#6e4206">Result (Marks &amp; Status)</text>
+</svg>

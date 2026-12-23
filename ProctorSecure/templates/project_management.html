@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block title %}Project &amp; Task Management | ProctorSecure{% endblock %}
+{% block breadcrumb %}Project &amp; Task Management{% endblock %}
+{% block heading %}Project &amp; Task Management{% endblock %}
+
+{% block content %}
+<div class="se-container">
+    <section class="se-hero">
+        <div>
+            <div class="se-hero-eyebrow">Module 5 — Built-In Jira-Style Kanban &amp; Sprint Tracker</div>
+            <h2>{{ board.active_project.name }}</h2>
+            <p>{{ board.active_project.description }}</p>
+        </div>
+        <div class="se-hero-actions" style="align-items:center;">
+            <form method="GET" action="{{ url_for('se_hub.projects_board') }}" style="display:flex; gap:8px;">
+                <select name="project_id" onchange="this.form.submit()" style="padding:9px 12px; border-radius:10px; border:1px solid #c2e0f7;">
+                    {% for p in board.projects %}
+                    <option value="{{ p.id }}" {% if p.id == board.active_project.id %}selected{% endif %}>{{ p.name }} ({{ p.key_prefix }})</option>
+                    {% endfor %}
+                </select>
+            </form>
+            <a href="{{ url_for('se_hub.export_report', report_type='projects', fmt='csv') }}" class="se-btn se-btn-secondary">Export Tasks CSV</a>
+        </div>
+    </section>
+
+    <!-- PROGRESS METRICS -->
+    <section class="se-stats-grid" style="grid-template-columns: repeat(6, minmax(0, 1fr));">
+        <div class="se-stat-box">
+            <div class="se-stat-label">Total Tasks</div>
+            <div class="se-stat-value">{{ board.metrics.total }}</div>
+        </div>
+        <div class="se-stat-box">
+            <div class="se-stat-label">Completed</div>
+            <div class="se-stat-value" style="color:#0f7e52;">{{ board.metrics.completed }}</div>
+        </div>
+        <div class="se-stat-box">
+            <div class="se-stat-label">Pending</div>
+            <div class="se-stat-value">{{ board.metrics.pending }}</div>
+        </div>
+        <div class="se-stat-box">
+            <div class="se-stat-label">In Progress</div>
+            <div class="se-stat-value" style="color:#1678c8;">{{ board.metrics.in_progress }}</div>
+        </div>
+        <div class="se-stat-box">
+            <div class="se-stat-label">Overdue</div>
+            <div class="se-stat-value" style="color:#b42323;">{{ board.metrics.overdue }}</div>
+        </div>
+        <div class="se-stat-box">
+            <div class="se-stat-label">Completion</div>
+            <div class="se-stat-value" style="color:#0f7e52;">{{ board.metrics.completion_pct }}%</div>
+        </div>
+    </section>
+
+    <!-- KANBAN BOARD -->
+    <section style="display:grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap:16px;">
+        {% for col_name in board.statuses %}
+        <div class="se-glass-card" style="padding:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <strong style="font-size:13px; color:#15426c;">{{ col_name }}</strong>
+                <span class="se-badge se-badge-neutral">{{ board.columns[col_name]|length }}</span>
+            </div>
+
+            <div style="display:grid; gap:12px;">
+                {% for t in board.columns[col_name] %}
+                <article style="background:#f8fcff; border:1px solid {% if t.is_overdue %}#f5b5b5{% else %}#dcecf9{% endif %}; border-radius:13px; padding:13px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <code style="font-size:11px;">{{ t.task_key }}</code>
+                        <span class="se-badge {% if t.priority in ('Critical', 'High') %}se-badge-error{% elif t.priority == 'Medium' %}se-badge-warn{% else %}se-badge-neutral{% endif %}">
+                            {{ t.priority }}
+                        </span>
+                    </div>
+                    <div style="font-weight:700; font-size:13px; color:#173b60; margin-bottom:4px;">{{ t.title }}</div>
+                    {% if t.description %}
+                    <div style="font-size:11px; color:#657e96; line-height:1.45; margin-bottom:8px;">{{ t.description }}</div>
+                    {% endif %}
+                    <div style="font-size:11px; color:#4f6b86; margin-bottom:8px;">
+                        Assignee: <strong>{{ t.assigned_to_name }}</strong>
+                        {% if t.deadline %}<br>Due: <strong>{{ t.deadline }}</strong> {% if t.is_overdue %}<span style="color:#b42323;">(Overdue)</span>{% endif %}{% endif %}
+                        {% if t.jira_issue_key %}<br>Jira: <code>{{ t.jira_issue_key }}</code>{% endif %}
+                    </div>
+
+                    <form method="POST" action="{{ url_for('se_hub.projects_board') }}" style="display:flex; gap:6px; margin-bottom:8px;">
+                        <input type="hidden" name="action" value="update_status">
+                        <input type="hidden" name="project_id" value="{{ board.active_project.id }}">
+                        <input type="hidden" name="task_id" value="{{ t.id }}">
+                        <select name="status" onchange="this.form.submit()" style="flex:1; padding:5px 7px; font-size:11px; border-radius:7px; border:1px solid #c5dff5;">
+                            {% for st in board.statuses %}
+                            <option value="{{ st }}" {% if st == t.status %}selected{% endif %}>{{ st }}</option>
+                            {% endfor %}
+                        </select>
+                    </form>
+
+                    {% if t.comments %}
+                    <div style="border-top:1px solid #e6f0f8; padding-top:6px; margin-bottom:6px; font-size:11px; color:#4c6882;">
+                        {% for c in t.comments[:2] %}
+                        <div><strong>{{ c.author_name }}:</strong> {{ c.comment_text }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <form method="POST" action="{{ url_for('se_hub.projects_board') }}" style="display:flex; gap:4px;">
+                        <input type="hidden" name="action" value="add_comment">
+                        <input type="hidden" name="project_id" value="{{ board.active_project.id }}">
+                        <input type="hidden" name="task_id" value="{{ t.id }}">
+                        <input type="text" name="comment_text" placeholder="Comment..." required style="flex:1; padding:5px 7px; font-size:11px; border-radius:7px; border:1px solid #cde2f5;">
+                        <button type="submit" class="se-btn se-btn-secondary se-btn-sm">+</button>
+                    </form>
+                </article>
+                {% else %}
+                <p style="font-size:12px; color:#8ba1b7;">No tasks in {{ col_name }}.</p>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </section>
+
+    <!-- CREATE TASK & CREATE PROJECT + HISTORY -->
+    <div class="se-two-col">
+        <section class="se-glass-card">
+            <div class="se-card-header">
+                <div>
+                    <div class="se-card-title">Create Task</div>
+                    <div class="se-card-subtitle">Assign tasks to faculty or students with deadlines and priorities.</div>
+                </div>
+            </div>
+            <form method="POST" action="{{ url_for('se_hub.projects_board') }}" class="se-form-grid">
+                <input type="hidden" name="action" value="create_task">
+                <input type="hidden" name="project_id" value="{{ board.active_project.id }}">
+                <div class="se-field full">
+                    <label for="task_title">Task Title</label>
+                    <input type="text" id="task_title" name="title" required placeholder="e.g. Evaluate Midterm Java Submissions">
+                </div>
+                <div class="se-field">
+                    <label for="task_priority">Priority</label>
+                    <select id="task_priority" name="priority">
+                        {% for p in board.priorities %}
+                        <option value="{{ p }}" {% if p == 'Medium' %}selected{% endif %}>{{ p }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="se-field">
+                    <label for="task_deadline">Deadline</label>
+                    <input type="date" id="task_deadline" name="deadline">
+                </div>
+                <div class="se-field">
+                    <label for="assigned_to_user_id">Assign User</label>
+                    <select id="assigned_to_user_id" name="assigned_to_user_id">
+                        <option value="">Unassigned</option>
+                        {% for u in board.assignable_users %}
+                        <option value="{{ u.id }}">{{ u.full_name }} ({{ u.role }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="se-field">
+                    <label for="exam_id">Linked Exam (Optional)</label>
+                    <select id="exam_id" name="exam_id">
+                        <option value="">None</option>
+                        {% for ex in board.exams %}
+                        <option value="{{ ex.id }}">{{ ex.exam_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="se-field full">
+                    <label for="task_desc">Description</label>
+                    <textarea id="task_desc" name="description" placeholder="Task acceptance criteria..."></textarea>
+                </div>
+                {% if jira_configured %}
+                <div class="se-field full">
+                    <label style="display:flex; gap:8px; align-items:center;">
+                        <input type="checkbox" name="sync_jira" value="1" style="width:auto;"> Also create issue in connected Jira Cloud project
+                    </label>
+                </div>
+                {% endif %}
+                <div class="se-field full">
+                    <button type="submit" class="se-btn se-btn-primary">+ Create Task</button>
+                </div>
+            </form>
+        </section>
+
+        <div style="display:grid; gap:20px;">
+            <section class="se-glass-card">
+                <div class="se-card-header">
+                    <div class="se-card-title">Create New Project</div>
+                </div>
+                <form method="POST" action="{{ url_for('se_hub.projects_board') }}" class="se-form-grid">
+                    <input type="hidden" name="action" value="create_project">
+                    <div class="se-field">
+                        <label for="proj_name">Project Name</label>
+                        <input type="text" id="proj_name" name="name" required placeholder="e.g. Final Exam Sprint">
+                    </div>
+                    <div class="se-field">
+                        <label for="proj_key">Key Prefix</label>
+                        <input type="text" id="proj_key" name="key_prefix" value="FES" maxlength="10" required>
+                    </div>
+                    <div class="se-field full">
+                        <label for="proj_desc">Description</label>
+                        <input type="text" id="proj_desc" name="description" placeholder="Project scope...">
+                    </div>
+                    <div class="se-field full">
+                        <button type="submit" class="se-btn se-btn-secondary">+ Create Project</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="se-glass-card">
+                <div class="se-card-header">
+                    <div class="se-card-title">Task Activity History</div>
+                </div>
+                <div class="se-table-wrap">
+                    <table class="se-table" style="min-width:340px;">
+                        <thead><tr><th>Task</th><th>Action</th><th>Change</th><th>Time</th></tr></thead>
+                        <tbody>
+                            {% for h in board.history[:8] %}
+                            <tr>
+                                <td><code>{{ h.task_key }}</code></td>
+                                <td>{{ h.action }}</td>
+                                <td><small>{{ h.old_value }} &rarr; {{ h.new_value }}</small></td>
+                                <td><small>{{ h.created_at }}</small></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}

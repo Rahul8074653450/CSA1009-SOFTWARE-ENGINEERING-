@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}Examination Management | ProctorSecure{% endblock %}
+{% block breadcrumb %}Examinations{% endblock %}
+{% block heading %}Examination Management{% endblock %}
+
+{% block content %}
+<div class="se-container">
+
+    <section class="se-hero">
+        <div>
+            <div class="se-hero-eyebrow">Smart Examination Lifecycle &amp; Student Link Control</div>
+            <h2>Create &amp; Manage Examinations</h2>
+            <p>
+                Schedule MCQ, Programming, or Mixed examinations, enroll students, add questions, start exams to
+                generate shareable public links, and monitor live submissions.
+            </p>
+        </div>
+        <div class="se-hero-actions">
+            <a href="{{ url_for('se_hub.programming_hub') }}" class="se-btn se-btn-primary">Add Programming Questions</a>
+        </div>
+    </section>
+
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div>
+                <div class="se-card-title">Create New Examination</div>
+                <div class="se-card-subtitle">
+                    Add MCQ or Programming questions after creation, then click Start to generate the student examination link.
+                </div>
+            </div>
+        </div>
+
+        {% if message %}<div class="se-alert se-alert-success" style="margin-bottom:14px;">{{ message }}</div>{% endif %}
+        {% if error %}<div class="se-alert se-alert-error" style="margin-bottom:14px;">{{ error }}</div>{% endif %}
+
+        <form method="POST" action="{{ url_for('examination_management') }}" class="se-form-grid">
+            <div class="se-field">
+                <label for="exam_name">Examination Title</label>
+                <input type="text" id="exam_name" name="exam_name" placeholder="Example: Midterm Examination" required>
+            </div>
+            <div class="se-field">
+                <label for="subject">Subject</label>
+                <input type="text" id="subject" name="subject" placeholder="Example: Software Engineering" required>
+            </div>
+            <div class="se-field">
+                <label for="exam_type">Examination Type</label>
+                <select id="exam_type" name="exam_type">
+                    <option value="MCQ">MCQ Examination</option>
+                    <option value="Programming">Programming Examination</option>
+                    <option value="Mixed">Mixed (MCQ + Programming)</option>
+                </select>
+            </div>
+            <div class="se-field">
+                <label for="exam_date">Examination Date</label>
+                <input type="date" id="exam_date" name="exam_date" required>
+            </div>
+            <div class="se-field">
+                <label for="start_time">Start Time</label>
+                <input type="time" id="start_time" name="start_time" required>
+            </div>
+            <div class="se-field">
+                <label for="end_time">End Time (Optional)</label>
+                <input type="time" id="end_time" name="end_time">
+            </div>
+            <div class="se-field">
+                <label for="duration">Duration (Minutes)</label>
+                <input type="number" id="duration" name="duration" min="1" max="600" placeholder="60" required>
+            </div>
+            <div class="se-field">
+                <label for="total_marks">Total Marks</label>
+                <input type="number" id="total_marks" name="total_marks" min="1" max="10000" placeholder="100" required>
+            </div>
+            <div class="se-field full">
+                <label for="instructions">Examination Instructions</label>
+                <textarea id="instructions" name="instructions" placeholder="Enter instructions displayed to students before starting the examination..."></textarea>
+            </div>
+
+            {% if all_students %}
+            <div class="se-field full">
+                <label>Enroll Students (Optional — can also enroll later)</label>
+                <div class="se-checklist-grid">
+                    {% for stu in all_students %}
+                    <label class="se-check-item">
+                        <input type="checkbox" name="student_ids" value="{{ stu.id }}">
+                        <span><strong>{{ stu.full_name }}</strong><br><small>{{ stu.registration_number }}</small></span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="se-field full" style="flex-direction:row; gap:10px; flex-wrap:wrap;">
+                <button type="submit" class="se-btn se-btn-success">+ Create Examination</button>
+                <button type="reset" class="se-btn se-btn-secondary">Clear Form</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div>
+                <div class="se-card-title">Examination Records ({{ examinations|length }})</div>
+                <div class="se-card-subtitle">
+                    Shareable links work across devices when ProctorSecure is hosted on a network/public IP (<code>0.0.0.0:5000</code> or domain).
+                </div>
+            </div>
+            {% if session.get('role') == 'admin' %}
+            <form method="POST" action="{{ url_for('delete_all_examinations') }}"
+                  onsubmit="return confirm('Delete ALL examination records? This cannot be undone.');">
+                <button type="submit" class="se-btn se-btn-sm" style="background:#ffe3e3; color:#b42323;">Delete All Records</button>
+            </form>
+            {% endif %}
+        </div>
+
+        {% if examinations %}
+        <div class="se-table-wrap">
+            <table class="se-table">
+                <thead>
+                    <tr>
+                        <th>Exam &amp; Subject</th>
+                        <th>Type</th>
+                        <th>Schedule</th>
+                        <th>Questions / Roster</th>
+                        <th>Status</th>
+                        <th>Actions &amp; Student Link</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exam in examinations %}
+                    <tr>
+                        <td>
+                            <strong>{{ exam['exam_name'] }}</strong><br>
+                            <small style="color:#6c849b;">{{ exam['subject'] }} &bull; {{ exam['total_marks'] }} marks</small>
+                        </td>
+                        <td><span class="se-badge se-badge-neutral">{{ exam['exam_type'] or 'MCQ' }}</span></td>
+                        <td>
+                            {{ exam['exam_date'] }}<br>
+                            <small>{{ exam['start_time'] }}{% if exam['end_time'] %} - {{ exam['end_time'] }}{% endif %} ({{ exam['duration'] }}m)</small>
+                        </td>
+                        <td>
+                            <small>
+                                MCQ: {{ exam['mcq_count'] }} | Code: {{ exam['prog_count'] }}<br>
+                                Enrolled: {{ exam['enrolled_count'] }} | Sub: {{ exam['mcq_sub_count'] + exam['prog_sub_count'] }}
+                            </small>
+                        </td>
+                        <td>
+                            {% if exam['status'] == 'Scheduled' %}
+                                <span class="se-badge se-badge-warn">Scheduled</span>
+                            {% elif exam['status'] == 'Active' %}
+                                <span class="se-badge se-badge-connected">Active</span>
+                            {% else %}
+                                <span class="se-badge se-badge-neutral">{{ exam['status'] }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                                <a href="{{ url_for('exam_students_enrollment', exam_id=exam['id']) }}" class="se-btn se-btn-secondary se-btn-sm">Students</a>
+                                {% if exam['status'] == 'Scheduled' %}
+                                    <a href="{{ url_for('edit_examination', exam_id=exam['id']) }}" class="se-btn se-btn-secondary se-btn-sm">Edit</a>
+                                    <a href="{{ url_for('manage_exam_questions', exam_id=exam['id']) }}" class="se-btn se-btn-secondary se-btn-sm">MCQ Qs</a>
+                                    <a href="{{ url_for('se_hub.programming_hub') }}" class="se-btn se-btn-secondary se-btn-sm">Code Qs</a>
+                                    <form method="POST" action="{{ url_for('start_examination', exam_id=exam['id']) }}" style="margin:0;">
+                                        <button type="submit" class="se-btn se-btn-success se-btn-sm">Start</button>
+                                    </form>
+                                    <form method="POST" action="{{ url_for('delete_examination', exam_id=exam['id']) }}" style="margin:0;"
+                                          onsubmit="return confirm('Delete this scheduled examination?');">
+                                        <button type="submit" class="se-btn se-btn-sm" style="background:#ffe3e3; color:#b42323;">Delete</button>
+                                    </form>
+                                {% elif exam['status'] == 'Active' %}
+                                    {% if exam['public_token'] %}
+                                    <div style="display:flex; gap:6px; align-items:center;">
+                                        <input type="text" id="exam-link-{{ exam['id'] }}"
+                                               value="{{ url_for('public_exam', token=exam['public_token'], _external=True) }}"
+                                               readonly style="width:200px; padding:6px 8px; font-size:11px; border:1px solid #b9dfc9; border-radius:7px;">
+                                        <button type="button" class="se-btn se-btn-primary se-btn-sm"
+                                                data-copy-text="{{ url_for('public_exam', token=exam['public_token'], _external=True) }}">Copy Link</button>
+                                    </div>
+                                    {% endif %}
+                                    <a href="{{ url_for('se_hub.programming_take_exam', exam_id=exam['id']) }}" class="se-btn se-btn-secondary se-btn-sm">Code Room</a>
+                                    <a href="{{ url_for('examination_results', exam_id=exam['id']) }}" class="se-btn se-btn-secondary se-btn-sm">Results</a>
+                                    <form method="POST" action="{{ url_for('end_examination', exam_id=exam['id']) }}" style="margin:0;">
+                                        <button type="submit" class="se-btn se-btn-sm" style="background:#fff2d8; color:#a66700;">End Exam</button>
+                                    </form>
+                                {% else %}
+                                    <a href="{{ url_for('examination_results', exam_id=exam['id']) }}" class="se-btn se-btn-primary se-btn-sm">View Results</a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="font-size:13px; color:#738ba3;">No examinations created yet.</p>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}

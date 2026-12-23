@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Submissions | ProctorSecure{% endblock %}
+{% block breadcrumb %}Submissions{% endblock %}
+{% block heading %}Examination Submissions{% endblock %}
+
+{% block content %}
+<div class="se-container">
+    <section class="se-hero">
+        <div>
+            <div class="se-hero-eyebrow">MCQ &amp; Programming Submission Monitor</div>
+            <h2>Submitted Examinations &amp; Source Code</h2>
+            <p>Inspect student submissions, test case outcomes, GitHub commit links, and faculty evaluations.</p>
+        </div>
+        {% if session.get('role') in ('admin', 'faculty') %}
+        <div class="se-hero-actions">
+            <a href="{{ url_for('se_hub.export_report', report_type='programming', fmt='csv') }}" class="se-btn se-btn-secondary">Export Code Submissions CSV</a>
+        </div>
+        {% endif %}
+    </section>
+
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div class="se-card-title">Programming Submissions ({{ prog_subs|length }})</div>
+        </div>
+        {% if prog_subs %}
+        <div class="se-table-wrap">
+            <table class="se-table">
+                <thead><tr><th>Student</th><th>Exam &amp; Question</th><th>Language</th><th>Tests</th><th>Marks</th><th>GitHub</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                    {% for ps in prog_subs %}
+                    <tr>
+                        <td><strong>{{ ps.student_name }}</strong><br><small>{{ ps.registration_number }}</small></td>
+                        <td>{{ ps.exam_name }}<br><small>{{ ps.question_title }}</small></td>
+                        <td>{{ ps.language|upper }}</td>
+                        <td>{{ ps.test_passed }} / {{ ps.test_total }}</td>
+                        <td><strong>{{ ps.marks_obtained }} / {{ ps.max_marks }}</strong></td>
+                        <td>
+                            {% if ps.github_commit_sha %}
+                                <code>{{ ps.github_commit_sha[:7] }}</code>
+                            {% else %}
+                                <small>{{ ps.github_status }}</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="se-badge {% if ps.evaluation_status == 'Evaluated' %}se-badge-connected{% else %}se-badge-warn{% endif %}">
+                                {{ ps.evaluation_status }}
+                            </span>
+                        </td>
+                        <td><a href="{{ url_for('se_hub.programming_submission_detail', submission_id=ps.id) }}" class="se-btn se-btn-primary se-btn-sm">Review</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="font-size:13px; color:#738ba3;">No programming submissions recorded yet.</p>
+        {% endif %}
+    </section>
+
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div class="se-card-title">MCQ Submissions ({{ mcq_subs|length }})</div>
+        </div>
+        {% if mcq_subs %}
+        <div class="se-table-wrap">
+            <table class="se-table">
+                <thead><tr><th>Student</th><th>Reg No</th><th>Examination</th><th>Score</th><th>Submitted At</th></tr></thead>
+                <tbody>
+                    {% for ms in mcq_subs %}
+                    <tr>
+                        <td><strong>{{ ms.student_name }}</strong></td>
+                        <td><code>{{ ms.registration_number }}</code></td>
+                        <td>{{ ms.exam_name }} ({{ ms.subject }})</td>
+                        <td><strong>{{ ms.marks_obtained }} / {{ ms.total_marks }}</strong></td>
+                        <td>{{ ms.submitted_at }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="font-size:13px; color:#738ba3;">No MCQ submissions recorded yet.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

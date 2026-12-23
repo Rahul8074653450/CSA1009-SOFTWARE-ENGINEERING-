@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Results Management | ProctorSecure{% endblock %}
+{% block breadcrumb %}Results{% endblock %}
+{% block heading %}Examination Results Management{% endblock %}
+
+{% block content %}
+<div class="se-container">
+    <section class="se-hero">
+        <div>
+            <div class="se-hero-eyebrow">Aggregated MCQ &amp; Programming Evaluation Results</div>
+            <h2>Student Examination Results</h2>
+            <p>View combined MCQ and Programming scores, control student result visibility, and export CSV/PDF transcripts.</p>
+        </div>
+        <div class="se-hero-actions">
+            <a href="{{ url_for('se_hub.export_report', report_type='results', fmt='csv') }}" class="se-btn se-btn-secondary">Export CSV</a>
+            <a href="{{ url_for('se_hub.export_report', report_type='results', fmt='pdf') }}" class="se-btn se-btn-primary">Export PDF</a>
+        </div>
+    </section>
+
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div class="se-card-title">Unified Examination Results ({{ unified_results|length }})</div>
+        </div>
+        {% if unified_results %}
+        <div class="se-table-wrap">
+            <table class="se-table">
+                <thead><tr><th>Student</th><th>Reg No</th><th>Examination</th><th>MCQ</th><th>Code</th><th>Total</th><th>%</th><th>Visibility</th><th>Action</th></tr></thead>
+                <tbody>
+                    {% for r in unified_results %}
+                    <tr>
+                        <td><strong>{{ r.student_name }}</strong></td>
+                        <td><code>{{ r.registration_number }}</code></td>
+                        <td>{{ r.exam_name }}<br><small>{{ r.subject }}</small></td>
+                        <td>{{ r.mcq_marks }}</td>
+                        <td>{{ r.programming_marks }}</td>
+                        <td><strong>{{ r.total_marks_obtained }} / {{ r.max_marks }}</strong></td>
+                        <td><span class="se-badge se-badge-connected">{{ r.percentage }}%</span></td>
+                        <td>
+                            {% if r.released_to_student %}
+                                <span class="se-badge se-badge-connected">Released</span>
+                            {% else %}
+                                <span class="se-badge se-badge-warn">Hidden</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form method="POST" style="margin:0;">
+                                <input type="hidden" name="result_id" value="{{ r.id }}">
+                                <input type="hidden" name="release" value="{{ 0 if r.released_to_student else 1 }}">
+                                <button type="submit" class="se-btn se-btn-secondary se-btn-sm">
+                                    {{ 'Hide' if r.released_to_student else 'Release' }}
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="font-size:13px; color:#738ba3;">No unified results computed yet. Legacy MCQ results are shown below if available.</p>
+        {% endif %}
+    </section>
+
+    {% if mcq_legacy %}
+    <section class="se-glass-card">
+        <div class="se-card-header">
+            <div class="se-card-title">MCQ Submission Records ({{ mcq_legacy|length }})</div>
+        </div>
+        <div class="se-table-wrap">
+            <table class="se-table">
+                <thead><tr><th>Student</th><th>Reg No</th><th>Examination</th><th>Marks</th><th>Submitted At</th></tr></thead>
+                <tbody>
+                    {% for s in mcq_legacy %}
+                    <tr>
+                        <td><strong>{{ s.student_name }}</strong></td>
+                        <td><code>{{ s.registration_number }}</code></td>
+                        <td>{{ s.exam_name }}</td>
+                        <td><strong>{{ s.marks_obtained }} / {{ s.total_marks }}</strong></td>
+                        <td>{{ s.submitted_at }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
